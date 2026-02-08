@@ -10,6 +10,7 @@ pub mod equities;
 pub mod futures;
 pub mod options;
 pub mod rights;
+pub mod spot;
 pub mod swaps;
 
 mod error;
@@ -160,7 +161,7 @@ pub enum Code {
     ///
     /// Contracts conducted on the spot market which are bought and sold for cash with immediate
     /// delivery based on market convention for the asset.
-    Spot(()) = b'I',
+    Spot(spot::Spot) = b'I',
 
     /// `J`: Forwards.
     ///
@@ -257,7 +258,7 @@ impl Code {
     #[inline]
     #[must_use]
     pub const fn is_spot(&self) -> bool {
-        matches!(self, Self::Spot(()))
+        matches!(self, Self::Spot(_))
     }
 
     /// Whether this instance is a forward contract.
