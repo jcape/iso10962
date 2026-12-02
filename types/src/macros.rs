@@ -8,7 +8,7 @@ macro_rules! impl_attr {
             $(
                 $(#[$vardoc:meta])*
                 $variant:ident = $value:literal, $char:literal;
-            )*
+            )+
         }
     ) => {
         pastey::paste! {
@@ -20,10 +20,7 @@ macro_rules! impl_attr {
                     #[doc = "`" $char "`: "]
                     $(#[$vardoc])*
                     $variant = $value,
-                )*
-
-                /// `X`: Not applicable or undefined.
-                Undefined = b'X',
+                )+
             }
 
             impl $name {
@@ -35,13 +32,6 @@ macro_rules! impl_attr {
                         matches!(self, Self::$variant)
                     }
                 )*
-
-                #[doc = " Check if this value is [`" $name "::Undefined`"]
-                #[inline]
-                #[must_use]
-                $access const fn is_undefined(&self) -> bool {
-                        matches!(self, Self::Undefined)
-                }
 
                 /// Parse the given CFI byte into this attribute.
                 ///
@@ -139,7 +129,7 @@ macro_rules! impl_group {
             pub const fn from_bytes(src: &[u8]) -> crate::error::Result<Self> {
                 Ok(Self {
                     $(
-                        $member: match <$value>::from_bytes(src, $offset + 2) {
+                        $member: match <$value>::from_bytes(src, $offset + 1) {
                             Ok(value) => value,
                             Err(error) => return Err(error),
                         },
@@ -168,7 +158,7 @@ macro_rules! impl_group {
 
                 Ok(Self {
                     $(
-                        $member: match <$value as crate::Attr>::from_code_byte(value[$offset + 2]) {
+                        $member: match <$value as crate::Attr>::from_code_byte(value[$offset + 1]) {
                             Ok(member) => member,
                             Err(error) => return Err(error),
                         },

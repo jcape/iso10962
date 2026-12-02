@@ -7,7 +7,7 @@
 pub mod civ;
 pub mod debt;
 pub mod equities;
-// pub mod forwards;
+pub mod forwards;
 pub mod futures;
 pub mod options;
 pub mod rights;
@@ -169,7 +169,7 @@ pub enum Code {
     /// Contracts, which are not exchange traded or listed, entered between two parties to buy or
     /// sell the underlying asset at a specified future date at the price specified at the outset
     /// of the contract.
-    Forward(()) = b'J',
+    Forward(forwards::Forward) = b'J',
 
     /// `K`: Strategies.
     ///
@@ -266,7 +266,7 @@ impl Code {
     #[inline]
     #[must_use]
     pub const fn is_forward(&self) -> bool {
-        matches!(self, Self::Forward(()))
+        matches!(self, Self::Forward(_))
     }
 
     /// Whether this instance is a derivative strategy.
@@ -313,6 +313,10 @@ impl Code {
                 Ok(value) => Ok(Self::Equity(value)),
                 Err(error) => Err(error),
             },
+            b'J' => match forwards::Forward::from_bytes(src) {
+                Ok(value) => Ok(Self::Forward(value)),
+                Err(error) => Err(error),
+            },
             other => Err(Error::InvalidCategory(other as char)),
         }
     }
@@ -341,7 +345,10 @@ macros::impl_attr! {
 
 macros::impl_attr! {
     /// Not applicable/undefined.
-    pub enum NotApplicable[2, 3, 4, 5] {}
+    pub enum NotApplicable[2, 3, 4, 5] {
+        /// Not applicable/undefined.
+        Undefined = b'X', "X";
+    }
 }
 
 #[cfg(test)]
@@ -356,6 +363,15 @@ mod test {
     )]
     fn form_is(form: Form, func: fn(&Form) -> bool) {
         assert!(func(&form));
+    }
+
+    #[yare::parameterized(
+        equity_forward = {b"JESXCP"},
+        forex_forward = {b"JFRXRC"},
+    )]
+    fn code_is_forward(src: &[u8; CFI_LENGTH]) {
+        let code = Code::from_bytes(src).expect("valid code");
+        assert!(code.is_forward());
     }
 }
 
