@@ -11,6 +11,7 @@ pub mod financing;
 pub mod forwards;
 pub mod futures;
 pub mod options;
+pub mod referential;
 pub mod rights;
 pub mod spot;
 pub mod strategies;
@@ -192,7 +193,7 @@ pub enum Code {
     /// `T`: Referential Instruments.
     ///
     /// Indicators that are used as a reference for other financial instruments.
-    Referential(()) = b'T',
+    Referential(referential::Referential) = b'T',
 
     /// `M`: Misc / Other Instruments.
     ///
@@ -289,7 +290,7 @@ impl Code {
     #[inline]
     #[must_use]
     pub const fn is_referential(&self) -> bool {
-        matches!(self, Self::Referential(()))
+        matches!(self, Self::Referential(_))
     }
 
     /// Whether this instance does not fit the above categories.
@@ -325,6 +326,10 @@ impl Code {
             },
             b'L' => match financing::Financing::from_bytes(src) {
                 Ok(value) => Ok(Self::Financing(value)),
+                Err(error) => Err(error),
+            },
+            b'T' => match referential::Referential::from_bytes(src) {
+                Ok(value) => Ok(Self::Referential(value)),
                 Err(error) => Err(error),
             },
             other => Err(Error::InvalidCategory(other as char)),
@@ -400,6 +405,15 @@ mod test {
     fn code_is_financing(src: &[u8; CFI_LENGTH]) {
         let code = Code::from_bytes(src).expect("valid code");
         assert!(code.is_financing());
+    }
+
+    #[yare::parameterized(
+        currency = {b"TCNXXX"},
+        index = {b"TIECNX"},
+    )]
+    fn code_is_referential(src: &[u8; CFI_LENGTH]) {
+        let code = Code::from_bytes(src).expect("valid code");
+        assert!(code.is_referential());
     }
 }
 
