@@ -36,7 +36,7 @@ macro_rules! impl_attr {
                     }
                 )*
 
-                #[doc = " Check if this value is [`" $name "::Undefined"]
+                #[doc = " Check if this value is [`" $name "::Undefined`"]
                 #[inline]
                 #[must_use]
                 $access const fn is_undefined(&self) -> bool {

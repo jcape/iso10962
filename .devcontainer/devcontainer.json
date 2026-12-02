@@ -6,17 +6,19 @@
     "CARGO_HOME": "/workspaces/iso10962/.cache/cargo",
     "CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG": "true",
     "EDITOR": "code --reuse-window --wait",
-    "PREK_HOME": "/workspaces/iso10962/.cache/prek"
+    "PREK_HOME": "/workspaces/iso10962/.cache/pre-commit"
   },
   "containerUser": "vscode",
   "customizations": {
     "vscode": {
       "extensions": [
+        "DavidAnson.vscode-markdownlint",
         "barbosshack.crates-io",
         "dotjoshjohnson.xml",
         "flydreame.docblocker",
         "github.vscode-github-actions",
         "github.vscode-pull-request-github",
+        "mechatroner.rainbow-csv",
         "ms-azuretools.vscode-containers",
         "panicbit.cargo",
         "tamasfe.even-better-toml",
@@ -30,7 +32,12 @@
           "editor.rulers": [
             100
           ]
-        }
+        },
+        "rust-analyzer.cargo.targetDir": "/workspaces/iso10962/target/rust-analyzer",
+        "rust-analyzer.imports.granularity.enforce": true,
+        "rust-analyzer.imports.granularity.group": "crate",
+        "rust-analyzer.imports.group.enable": false,
+        "rust-analyzer.imports.merge.glob": false
       }
     }
   },
@@ -39,13 +46,14 @@
     "ghcr.io/devcontainers/features/git-lfs:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/rust:1": {
-      "profile": "complete"
+      "profile": "default",
+      "version": "stable"
     }
   },
   "name": "iso10962",
   "privileged": true,
-  "postAttachCommand": "/workspaces/iso10962/.devcontainer/post-attach.sh",
   "postCreateCommand": "/workspaces/iso10962/.devcontainer/post-create.sh",
+  "postStartCommand": "/workspaces/iso10962/.devcontainer/post-start.sh",
   "remoteEnv": {
     "CARGO_HOME": "/workspaces/iso10962/.cache/cargo",
     "CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG": "true",
@@ -55,6 +63,5 @@
   "securityOpt": [
     "seccomp=unconfined"
   ],
-  "updateRemoteUserUID": true,
-  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces,type=bind,consistency=cached"
+  "updateRemoteUserUID": true
 }

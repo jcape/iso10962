@@ -1,0 +1,92 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+default_env = { RUSTFLAGS = "-Dwarnings" }
+default_install_hook_types = ["commit-msg", "pre-commit"]
+exclude = '''
+(?x)^(
+  ^LICENSE
+  |^CODE_OF_CONDUCT.md
+)$'''
+
+[[repos]]
+hooks = [
+  { id = "check-added-large-files" },
+  { id = "check-case-conflict" },
+  { id = "check-executables-have-shebangs" },
+  { id = "check-json" },
+  { id = "check-merge-conflict" },
+  { id = "check-symlinks" },
+  { id = "check-toml" },
+  { id = "check-xml" },
+  { id = "check-yaml" },
+  { id = "detect-private-key" },
+  { id = "end-of-file-fixer" },
+  { id = "fix-byte-order-marker" },
+  { id = "mixed-line-ending" },
+  { id = "trailing-whitespace" },
+]
+repo = "builtin"
+
+[[repos]]
+hooks = [{ id = "conventional-pre-commit", stages = ["commit-msg"] }]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.4.0"
+
+[[repos]]
+hooks = [{ id = "markdownlint-cli2", language_version = "lts" }]
+repo = "https://github.com/DavidAnson/markdownlint-cli2"
+rev = "v0.23.3"
+
+
+[[repos]]
+hooks = [{ id = "yamllint" }]
+repo = "https://github.com/adrienverge/yamllint.git"
+rev = "v1.38.0"
+
+[[repos]]
+hooks = [{ id = "action-validator" }]
+repo = "https://github.com/mpalmer/action-validator"
+rev = "v0.9.0"
+
+[[repos]]
+hooks = [{ args = ["--all-features", "check"], id = "cargo-deny" }]
+repo = "https://github.com/EmbarkStudios/cargo-deny"
+rev = "0.20.2"
+
+[[repos]]
+hooks = [
+  { args = [
+    "--all-features",
+  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-check" },
+  { args = [
+    "--all-features",
+  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-clippy" },
+  { args = [
+    "--all-features",
+  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-test" },
+  { args = [
+    "--all-features",
+  ], files = '(\.rs|Cargo\.(toml|lock)|\.md)$', id = "cargo-test-doc" },
+  { args = [
+    "--allow-dirty",
+    "--allow-staged",
+  ], files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-fix" },
+  { args = [
+    "--document-private-items",
+    "--no-deps",
+  ], files = '(\.rs|Cargo\.(toml|lock)|\.md)$', id = "cargo-doc" },
+  { files = '.*', id = "cargo-update" },
+  { files = '\.rs$', id = "cargo-fmt" },
+]
+repo = "https://github.com/AndrejOrsula/pre-commit-cargo"
+rev = "0.5.0"
+
+[[repos]]
+hooks = [
+  { entry = "cargo +nightly no-std-check --manifest-path types/Cargo.toml", files = '(\.rs|Cargo\.(toml|lock))$', id = "cargo-no-std-check-types", language = "system", name = "cargo no-std-check (types)", pass_filenames = false },
+  { entry = "taplo check", id = "taplo", language = "system", name = "taplo check", pass_filenames = false },
+  { entry = "taplo format", id = "taplo", language = "system", name = "taplo format", pass_filenames = false },
+]
+repo = "local"

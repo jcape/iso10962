@@ -1,7 +1,4 @@
 [package]
-name = "iso10962-types"
-description = "ISO 10962 Types for Classification of Financial Instruments"
-readme = true
 authors.workspace = true
 categories = [
   "data-structures",
@@ -10,28 +7,28 @@ categories = [
   "no-std",
   "no-std::no-alloc",
 ]
+description = "ISO 10962 Types for Classification of Financial Instruments"
 edition.workspace = true
-keywords = ["iso10963", "cfi"]
+homepage = "https://crates.io/crates/iso10962-types"
+keywords = ["cfi", "iso10962"]
 license.workspace = true
+name = "iso10962-types"
+readme.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 version.workspace = true
 
 [features]
-default = ["alloc", "serde"]
-alloc = ["serde?/alloc"]
-serde = ["dep:serde"]
+alloc = []
+default = ["alloc"]
 
 [dependencies]
 pastey = "0.2.1"
-serde = { version = "1.0", default-features = false, features = [
-  "derive",
-], optional = true }
-thiserror = { version = "2", default-features = false }
-yare.workspace = true
+thiserror = { default-features = false, version = "2" }
 
 [dev-dependencies]
 serde_json = "1.0"
+yare = "3"
 
 [lints]
 workspace = true
