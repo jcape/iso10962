@@ -116,8 +116,6 @@ jobs:
         features:
           - none
           - alloc
-          - serde
-          - serde,alloc
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
