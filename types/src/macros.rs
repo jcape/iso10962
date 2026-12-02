@@ -47,7 +47,8 @@ macro_rules! impl_attr {
                 ///
                 /// # Errors
                 ///
-                /// - [`Error::InvalidAttribute`] if the byte is not one of the options.
+                /// - [`Error::InvalidAttribute`](crate::Error::InvalidAttribute) if the byte is
+                ///   not one of the options.
                 #[inline]
                 $access const fn from_byte(value: u8) -> crate::error::Result<Self> {
                     match value {
@@ -64,7 +65,8 @@ macro_rules! impl_attr {
                 ///
                 /// - [`Error::InvalidLength`](crate::Error::InvalidLength) if the byte slice is
                 ///   not [`CFI_LENGTH`](crate::CFI_LENGTH) bytes.
-                /// - [`Error::InvalidAttribute`] if the byte is not one of the options.
+                /// - [`Error::InvalidAttribute`](crate::Error::InvalidAttribute) if the byte is
+                ///   not one of the options.
                 #[inline]
                 $access const fn from_bytes(value: &[u8], idx: usize) -> crate::error::Result<Self> {
                     if value.len() != crate::CFI_LENGTH {
@@ -216,6 +218,8 @@ macro_rules! impl_category {
                 ///
                 /// - [`Error::InvalidLength`](crate::Error::InvalidLength) if the byte string is
                 ///   not 6 characters long.
+                /// - [`Error::InvalidGroup`](crate::Error::InvalidGroup) if the second byte is not
+                ///   a known group.
                 /// - A more specific error if a particular character could not be parsed.
                 #[inline]
                 $access const fn from_bytes(value: &[u8]) -> crate::error::Result<Self> {
