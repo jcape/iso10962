@@ -6,7 +6,7 @@
     "CARGO_HOME": "/workspaces/iso10962/.cache/cargo",
     "CARGO_PROFILE_DEV_BUILD_OVERRIDE_DEBUG": "true",
     "EDITOR": "code --reuse-window --wait",
-    "PREK_HOME": "/workspaces/iso10962/.cache/pre-commit"
+    "PREK_HOME": "/workspaces/iso10962/.cache/prek"
   },
   "containerUser": "vscode",
   "customizations": {
@@ -63,5 +63,7 @@
   "securityOpt": [
     "seccomp=unconfined"
   ],
-  "updateRemoteUserUID": true
+  "updateRemoteUserUID": true,
+  "workspaceFolder": "/workspaces/iso10962",
+  "workspaceMount": "source=${localWorkspaceFolder}/../,target=/workspaces,type=bind"
 }

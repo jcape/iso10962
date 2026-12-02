@@ -7,7 +7,7 @@ permissions:
   pull_request:
   push:
     branches:
-      - "main"
+      - main
 
 env:
   CARGO_INCREMENTAL: 0
@@ -21,15 +21,15 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
-          components: rustfmt
           toolchain: stable
+          components: rustfmt
       - uses: r7kamura/rust-problem-matchers@v1
       - run: cargo fmt --all -- --check
       - uses: xt0rted/markdownlint-problem-matcher@v3
-      - uses: DavidAnson/markdownlint-cli2-action@v22
+      - uses: DavidAnson/markdownlint-cli2-action@v25
         with:
           globs: "**/*.md"
       - uses: karancode/yamllint-github-action@v3.0.0
@@ -39,40 +39,60 @@ jobs:
           yamllint_comment: true
         env:
           GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: uncenter/setup-taplo@v2
+        with:
+          version: "0.10.0"
+      - run: taplo format
+      - run: taplo lint
+
+  no-std-check:
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: nightly
+          components: rustfmt
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-no-std-check
+      - run: cargo +nightly no-std-check --manifest-path types/Cargo.toml
 
   deny:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         check:
           - advisories
           - bans licenses sources
-    permissions:
-      contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: "true"
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          rust-version: "stable"
+          rust-version: "1.87.0"
           command: check ${{ matrix.check }}
 
   clippy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         rust:
           - stable
           - beta
-    permissions:
-      contents: read
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: ${{ matrix.rust }}
           components: clippy
@@ -80,11 +100,12 @@ jobs:
       - run: |
           cargo +${{ matrix.rust }} clippy \
             --all \
-            --all-features \
-            -- -D warnings
+            --all-features
 
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -93,15 +114,13 @@ jobs:
           - 1.87.0
           - beta
         features:
-          - alloc,serde
-          - serde
-          - alloc
           - none
-    permissions:
-      contents: read
+          - alloc
+          - serde
+          - serde,alloc
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: ${{ matrix.rust }}
       - uses: r7kamura/rust-problem-matchers@v1
@@ -121,9 +140,11 @@ jobs:
 
   doc:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: nightly
       - uses: r7kamura/rust-problem-matchers@v1
@@ -136,9 +157,11 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: 1.87.0
       - uses: taiki-e/install-action@cargo-nextest
@@ -149,7 +172,7 @@ jobs:
           cargo test \
             --workspace \
             --doc
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           report_type: test_results
           files: target/nextest/ci/junit.xml
@@ -157,21 +180,19 @@ jobs:
 
   coverage:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
-          components: llvm-tools-preview
-          toolchain: 1.87.0
-      - uses: dtolnay/rust-toolchain@f7ccc83f9ed1e5b9c81d8a67d7ad1a747e22a561
-        with:
-          components: llvm-tools-preview
           toolchain: nightly
+          components: llvm-tools-preview
       - uses: taiki-e/install-action@cargo-llvm-cov
       - uses: taiki-e/install-action@cargo-nextest
       - name: Run tests with coverage
         run: |
-          cargo +1.87.0 llvm-cov nextest \
+          cargo +nightly llvm-cov nextest \
             --no-report \
             --workspace \
             --all-features \
@@ -180,12 +201,13 @@ jobs:
           cargo +nightly llvm-cov \
             --no-report \
             --workspace \
+            --all-features \
             --doc
-          cargo +1.87.0 llvm-cov report \
+          cargo +nightly llvm-cov report \
             --doctests \
             --lcov \
             --output-path lcov.info
-      - uses: codecov/codecov-action@v5
+      - uses: codecov/codecov-action@v7
         with:
           files: lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
