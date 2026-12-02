@@ -9,7 +9,7 @@ macros::impl_category! {
     /// delivery based on market convention for the asset.
     pub enum Spot {
         /// Spot contracts to deliver the agreed foreign currency at settlement.
-        Forex(Forex) = b'E', "E";
+        Forex(Forex) = b'F', "F";
         /// Spot contracts to physically deliver the commodity asset at settlement.
         Commodity(Commodity) = b'T', "T";
     }
