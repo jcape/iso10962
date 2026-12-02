@@ -13,7 +13,7 @@ For example, the code for a standard equity (e.g. `AAPL`) would use a code `ESVU
 | Category | `E` | [`Code::Equity`](crate::Code::Equity) |
 | Group | `S` | [`Equity::Common`](crate::equities::Equity::Common) |
 | Attr 1 | `V` | [`VotringRight::Voting`](crate::equities::VotingRight) |
-| Attr 2 | `U` | [`Ownership::Free`](crate::equities::Ownership) |
+| Attr 2 | `U` | [`Ownership::Free`](crate::shared::Ownership) |
 | Attr 3 | `F` | [`PaymentStatus::Fully`](crate::equities::PaymentStatus) |
 | Attr 4 | `R` | [`Form::Registered`](crate::Form::Registered) |
 

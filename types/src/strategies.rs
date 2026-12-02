@@ -1,6 +1,6 @@
 //! Strategies category support.
 
-use crate::{NotApplicable, macros};
+use crate::{NotApplicable, macros, shared::Other};
 
 macros::impl_category! {
     /// Strategies.
@@ -189,25 +189,6 @@ macros::impl_group! {
     /// Mixed asset derivative strategies are the simultaneous trading of two or more
     /// contracts of different asset types between two parties.
     pub struct Mixed {
-        /// Not applicable/undefined.
-        pub attr1: NotApplicable, 1;
-
-        /// Not applicable/undefined.
-        pub attr2: NotApplicable, 2;
-
-        /// Not applicable/undefined.
-        pub attr3: NotApplicable, 3;
-
-        /// Not applicable/undefined.
-        pub attr4: NotApplicable, 4;
-    }
-}
-
-macros::impl_group! {
-    /// Others (miscellaneous).
-    ///
-    /// Strategies that do not fit into any of the Groups described in strategies.
-    pub struct Other {
         /// Not applicable/undefined.
         pub attr1: NotApplicable, 1;
 

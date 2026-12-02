@@ -1,6 +1,6 @@
 //! Equities category support.
 
-use crate::{Form, NotApplicable, macros};
+use crate::{Form, NotApplicable, macros, shared::Ownership};
 
 macros::impl_category! {
     /// Financial instruments representing an ownership interest in an entity or pool of assets.
@@ -260,20 +260,6 @@ macros::impl_attr! {
 
         /// Enhanced voting (the shareholder is entitled to more than one vote per share).
         Enhanced = b'E', "E";
-    }
-}
-
-macros::impl_attr! {
-    /// Ownership/transfer/sales restrictions.
-    ///
-    /// The ownership or transfer of the security is subject to special conditions including
-    /// country-specific restrictions.
-    pub enum Ownership[3] {
-        /// Restrictions.
-        Restricted = b'T', "T";
-
-        /// Free (unrestricted).
-        Free = b'U', "U";
     }
 }
 

@@ -1,6 +1,6 @@
 //! Referential instruments category support.
 
-use crate::{NotApplicable, macros};
+use crate::{NotApplicable, macros, shared::Other};
 
 macros::impl_category! {
     /// Referential instruments.
@@ -161,26 +161,6 @@ macros::impl_group! {
     pub struct StockDividend {
         /// Type of equity.
         pub equity: EquityType, 1;
-
-        /// Not applicable/undefined.
-        pub attr2: NotApplicable, 2;
-
-        /// Not applicable/undefined.
-        pub attr3: NotApplicable, 3;
-
-        /// Not applicable/undefined.
-        pub attr4: NotApplicable, 4;
-    }
-}
-
-macros::impl_group! {
-    /// Others (miscellaneous).
-    ///
-    /// Referential instruments that do not fit into any of the other Groups of referential
-    /// instruments.
-    pub struct Other {
-        /// Not applicable/undefined.
-        pub attr1: NotApplicable, 1;
 
         /// Not applicable/undefined.
         pub attr2: NotApplicable, 2;

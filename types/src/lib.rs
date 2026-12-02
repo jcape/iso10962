@@ -10,9 +10,11 @@ pub mod equities;
 pub mod financing;
 pub mod forwards;
 pub mod futures;
+pub mod misc;
 pub mod options;
 pub mod referential;
 pub mod rights;
+pub mod shared;
 pub mod spot;
 pub mod strategies;
 pub mod swaps;
@@ -198,7 +200,7 @@ pub enum Code {
     /// `M`: Misc / Other Instruments.
     ///
     /// Financial instruments that do not fit the above categories as defined.
-    Misc(()) = b'M',
+    Misc(misc::Misc) = b'M',
 }
 
 impl Code {
@@ -297,7 +299,7 @@ impl Code {
     #[inline]
     #[must_use]
     pub const fn is_misc(&self) -> bool {
-        matches!(self, Self::Misc(()))
+        matches!(self, Self::Misc(_))
     }
 
     /// Parse the given byte slice into a code.
@@ -330,6 +332,10 @@ impl Code {
             },
             b'T' => match referential::Referential::from_bytes(src) {
                 Ok(value) => Ok(Self::Referential(value)),
+                Err(error) => Err(error),
+            },
+            b'M' => match misc::Misc::from_bytes(src) {
+                Ok(value) => Ok(Self::Misc(value)),
                 Err(error) => Err(error),
             },
             other => Err(Error::InvalidCategory(other as char)),
@@ -414,6 +420,15 @@ mod test {
     fn code_is_referential(src: &[u8; CFI_LENGTH]) {
         let code = Code::from_bytes(src).expect("valid code");
         assert!(code.is_referential());
+    }
+
+    #[yare::parameterized(
+        combined = {b"MCSTXB"},
+        other = {b"MMNXXX"},
+    )]
+    fn code_is_misc(src: &[u8; CFI_LENGTH]) {
+        let code = Code::from_bytes(src).expect("valid code");
+        assert!(code.is_misc());
     }
 }
 

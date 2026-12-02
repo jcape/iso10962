@@ -1,6 +1,6 @@
 //! Entitlement category support.
 
-use crate::{Form, NotApplicable, macros};
+use crate::{Form, NotApplicable, macros, shared::Other};
 
 macros::impl_category! {
     /// Entitlement (rights).
@@ -191,25 +191,6 @@ macros::impl_group! {
 
         /// Form (negotiability, transmission).
         pub form: Form, 4;
-    }
-}
-
-macros::impl_group! {
-    /// Other (miscellaneous).
-    ///
-    /// Entitlements (rights) that do not fit into any of the other Groups of entitlements rights.
-    pub struct Other {
-        /// Not applicable/undefined.
-        pub undefined1: NotApplicable, 1;
-
-        /// Not applicable/undefined.
-        pub undefined2: NotApplicable, 2;
-
-        /// Not applicable/undefined.
-        pub undefined3: NotApplicable, 3;
-
-        /// Not applicable/undefined.
-        pub undefined4: NotApplicable, 4;
     }
 }
 

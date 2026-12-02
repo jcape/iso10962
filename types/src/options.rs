@@ -1,6 +1,6 @@
 //! Options (listed and unlisted).
 
-use crate::{NotApplicable, Standardized, macros};
+use crate::{Standardized, macros, shared::Other};
 
 macros::impl_category! {
     /// Listed options.
@@ -27,7 +27,9 @@ macros::impl_category! {
         Put(Put) = b'P', "P";
 
         /// Others (miscellaneous).
-        Other(OtherListed) = b'M', "M";
+        ///
+        /// Options that do not fit into any of the Groups of the listed options.
+        Other(Other) = b'M', "M";
     }
 }
 
@@ -128,25 +130,6 @@ macros::impl_group! {
         /// Standardized/non-standardized (indicates whether the terms of the contract are
         /// standardized or not).
         pub standardized: Standardized, 4;
-    }
-}
-
-macros::impl_group! {
-    /// Others (miscellaneous).
-    ///
-    /// Options that do not fit into any of the Groups of the listed options.
-    pub struct OtherListed {
-        /// Not applicable/undefined.
-        pub undefined1: NotApplicable, 1;
-
-        /// Not applicable/undefined.
-        pub undefined2: NotApplicable, 2;
-
-        /// Not applicable/undefined.
-        pub undefined3: NotApplicable, 3;
-
-        /// Not applicable/undefined.
-        pub undefined4: NotApplicable, 4;
     }
 }
 
