@@ -1,6 +1,6 @@
-//! ISO 10962 Types for Classification of Financial Instruments
+//! ISO 10962 Types for Classification of Financial Instruments.
 
-#![doc = include_str!("../README.md")]
+#![cfg_attr(doc, doc = include_str!("../README.md"))]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![no_std]
 
@@ -71,16 +71,16 @@ pub trait CfiGroup: Sized {
     type Attr4: AttrPos<5>;
 
     /// Retrieve the first attribute.
-    fn attr1(&self) -> Self::Attr1;
+    fn attribute1(&self) -> Self::Attr1;
 
     /// Retrieve the second attribute.
-    fn attr2(&self) -> Self::Attr2;
+    fn attribute2(&self) -> Self::Attr2;
 
     /// Retrieve the third attribute.
-    fn attr3(&self) -> Self::Attr3;
+    fn attribute3(&self) -> Self::Attr3;
 
     /// Retrieve the fourth attribute.
-    fn attr4(&self) -> Self::Attr4;
+    fn attribute4(&self) -> Self::Attr4;
 
     /// Parse the given value into bytes.
     ///

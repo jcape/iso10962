@@ -154,7 +154,7 @@ macro_rules! impl_group {
                     type [<Attr $offset>] = $value;
 
                     #[inline]
-                    fn [<attr $offset>](&self) -> Self::[<Attr $offset>] {
+                    fn [<attribute $offset>](&self) -> Self::[<Attr $offset>] {
                         self.$member()
                     }
                 )*
