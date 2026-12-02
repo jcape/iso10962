@@ -7,6 +7,7 @@
 pub mod civ;
 pub mod debt;
 pub mod equities;
+pub mod financing;
 pub mod forwards;
 pub mod futures;
 pub mod options;
@@ -186,7 +187,7 @@ pub enum Code {
     /// Depending on the exact type of financing transaction, a simultaneous agreement to reverse
     /// the agreement may be entered into at the same time with an agreed-upon future date for the
     /// reverse transaction to take place.
-    Financing(()) = b'L',
+    Financing(financing::Financing) = b'L',
 
     /// `T`: Referential Instruments.
     ///
@@ -281,7 +282,7 @@ impl Code {
     #[inline]
     #[must_use]
     pub const fn is_financing(&self) -> bool {
-        matches!(self, Self::Financing(()))
+        matches!(self, Self::Financing(_))
     }
 
     /// Whether this instance is a referential instrument.
@@ -320,6 +321,10 @@ impl Code {
             },
             b'K' => match strategies::Strategy::from_bytes(src) {
                 Ok(value) => Ok(Self::Strategy(value)),
+                Err(error) => Err(error),
+            },
+            b'L' => match financing::Financing::from_bytes(src) {
+                Ok(value) => Ok(Self::Financing(value)),
                 Err(error) => Err(error),
             },
             other => Err(Error::InvalidCategory(other as char)),
@@ -386,6 +391,15 @@ mod test {
     fn code_is_strategy(src: &[u8; CFI_LENGTH]) {
         let code = Code::from_bytes(src).expect("valid code");
         assert!(code.is_strategy());
+    }
+
+    #[yare::parameterized(
+        loan_lease = {b"LLAXXC"},
+        securities_lending = {b"LSGTXT"},
+    )]
+    fn code_is_financing(src: &[u8; CFI_LENGTH]) {
+        let code = Code::from_bytes(src).expect("valid code");
+        assert!(code.is_financing());
     }
 }
 

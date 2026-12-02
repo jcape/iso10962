@@ -55,8 +55,8 @@ Attributes shared across categories (`Form`, `NotApplicable`, `Standardized`) li
 
 The work is incomplete:
 
-- `Code::from_bytes` only dispatches some categories so far. `E`, `J`, and `K` are wired in; the other categories have modules but are not.
-- `Financing`, `Referential`, and `Misc` are still `()` placeholders in `Code`.
+- `Code::from_bytes` only dispatches some categories so far. `E`, `J`, `K`, and `L` are wired in; the other categories have modules but are not.
+- `Referential` and `Misc` are still `()` placeholders in `Code`.
 
 The staged `cfi-20210507-current.xlsx` at the repo root appears to be the CFI code list used as reference data for the code values.
 
