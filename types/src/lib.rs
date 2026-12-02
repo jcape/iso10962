@@ -12,6 +12,7 @@ pub mod futures;
 pub mod options;
 pub mod rights;
 pub mod spot;
+pub mod strategies;
 pub mod swaps;
 
 mod error;
@@ -175,7 +176,7 @@ pub enum Code {
     ///
     /// This subclause defines a classification of derivative strategies. Strategies are the
     /// simultaneous trading of two or more derivative instruments.
-    Strategy(()) = b'K',
+    Strategy(strategies::Strategy) = b'K',
 
     /// `L`: Financing.
     ///
@@ -273,7 +274,7 @@ impl Code {
     #[inline]
     #[must_use]
     pub const fn is_strategy(&self) -> bool {
-        matches!(self, Self::Strategy(()))
+        matches!(self, Self::Strategy(_))
     }
 
     /// Whether this instance is a financing agreement.
@@ -315,6 +316,10 @@ impl Code {
             },
             b'J' => match forwards::Forward::from_bytes(src) {
                 Ok(value) => Ok(Self::Forward(value)),
+                Err(error) => Err(error),
+            },
+            b'K' => match strategies::Strategy::from_bytes(src) {
+                Ok(value) => Ok(Self::Strategy(value)),
                 Err(error) => Err(error),
             },
             other => Err(Error::InvalidCategory(other as char)),
@@ -372,6 +377,15 @@ mod test {
     fn code_is_forward(src: &[u8; CFI_LENGTH]) {
         let code = Code::from_bytes(src).expect("valid code");
         assert!(code.is_forward());
+    }
+
+    #[yare::parameterized(
+        rate_strategy = {b"KRXXXX"},
+        mixed_strategy = {b"KYXXXX"},
+    )]
+    fn code_is_strategy(src: &[u8; CFI_LENGTH]) {
+        let code = Code::from_bytes(src).expect("valid code");
+        assert!(code.is_strategy());
     }
 }
 
