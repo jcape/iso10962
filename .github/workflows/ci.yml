@@ -147,7 +147,7 @@ jobs:
           toolchain: nightly
       - uses: r7kamura/rust-problem-matchers@v1
       - run: |
-          cargo doc \
+          cargo +nightly doc \
             --workspace \
             --release \
             --all-features \
