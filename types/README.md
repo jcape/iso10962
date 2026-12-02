@@ -4,7 +4,7 @@
 -->[![Docs.rs][docs-image]][docs-link]<!--
 -->![MSRV 1.87.0][msrv-image]
 
-This crate provides `no-std`, `no-alloc` compatible data structures for use handling ISO 10962 Classification of Financial Instruments. CFI codes themselves are 6 consecutive ASCII characters in a row. In this crate, they are built as a series of nested Rust enumerations.
+This crate provides `no-std`, `no-alloc` compatible data structures for use when handling ISO 10962 Classifications of Financial Instruments. CFI codes themselves are 6 consecutive ASCII characters in a row. In this crate, they are built as a series of nested Rust enumerations.
 
 For example, the code for a standard equity (e.g. `AAPL`) would use a code `ESVUFR` to identify the characteristics of the stock:
 

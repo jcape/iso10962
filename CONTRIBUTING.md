@@ -1,4 +1,4 @@
-# Contributing to ISO 17442 Crates
+# Contributing to ISO 10962 Crates
 
 ## Coding Style
 
