@@ -92,7 +92,7 @@ assert_ne!(mask, Code::from_bytes(b"ESVUFB").expect("valid code"));
 ```
 
 [crate-image]: https://img.shields.io/crates/v/iso10962-types.svg?style=for-the-badge
-[crate-link]: https://crates.io/crates/iso10962-types/0.0.1
+[crate-link]: https://crates.io/crates/iso10962-types/0.0.2
 [docs-image]: https://img.shields.io/docsrs/iso10962-types?style=for-the-badge
-[docs-link]: https://docs.rs/crate/iso10962-types/0.0.1
-[msrv-image]: https://img.shields.io/crates/msrv/iso10962-types/0.0.1?style=for-the-badge
+[docs-link]: https://docs.rs/crate/iso10962-types/0.0.2
+[msrv-image]: https://img.shields.io/crates/msrv/iso10962-types/0.0.2?style=for-the-badge
