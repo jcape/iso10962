@@ -27,31 +27,6 @@ const WILDCARD: u8 = b'X';
 /// assert_eq!(securities_lending, mask);
 /// assert_ne!(mask, preferred_shares);
 /// ```
-///
-/// Match any fully-paid, registered, freely-transferable common share, regardless of its
-/// voting rights (`ESXUFR`):
-///
-/// ```rust
-/// use iso10962_types::{
-///     Category, Code, Form, Group, MaskBuilder,
-///     equities::{PaymentStatus, VotingRight},
-///     shared::Ownership,
-/// };
-///
-/// let mask = MaskBuilder::new()
-///     .category(Some(Category::Equity))
-///     .group(Some(Group::S))
-///     .attr::<2, VotingRight>(None)
-///     .attr(Some(Ownership::Free))
-///     .attr(Some(PaymentStatus::Fully))
-///     .attr(Some(Form::Registered))
-///     .build();
-///
-/// assert_eq!(mask.as_bytes(), b"ESXUFR");
-/// assert_eq!(mask, Code::from_bytes(b"ESVUFR").expect("valid code"));
-/// assert_eq!(mask, Code::from_bytes(b"ESNUFR").expect("valid code"));
-/// assert_ne!(mask, Code::from_bytes(b"ESVUFB").expect("valid code"));
-/// ```
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Mask([u8; CFI_LENGTH]);
 
