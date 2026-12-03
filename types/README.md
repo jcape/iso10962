@@ -18,7 +18,7 @@ For example, the code for a standard equity (e.g. `AAPL`) would use a code `ESVU
 | Attr 4 | `R` | [`Form::Registered`](crate::Form::Registered) |
 
 [crate-image]: https://img.shields.io/crates/v/iso10962-types.svg?style=for-the-badge
-[crate-link]: https://crates.io/crates/iso10962-types/0.3.2
+[crate-link]: https://crates.io/crates/iso10962-types/0.0.1
 [docs-image]: https://img.shields.io/docsrs/iso10962-types?style=for-the-badge
-[docs-link]: https://docs.rs/crate/iso10962-types/0.3.2
-[msrv-image]: https://img.shields.io/crates/msrv/iso10962-types/0.3.2?style=for-the-badge
+[docs-link]: https://docs.rs/crate/iso10962-types/0.0.1
+[msrv-image]: https://img.shields.io/crates/msrv/iso10962-types/0.0.1?style=for-the-badge
