@@ -99,6 +99,218 @@ pub trait CfiGroup: Sized {
     fn from_cfi_bytes(value: &[u8]) -> Result<Self>;
 }
 
+/// The category of a CFI code, the first character.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[repr(u8)]
+pub enum Category {
+    /// `E`: Equities.
+    Equity = b'E',
+
+    /// `D`: Debt instruments.
+    Debt = b'D',
+
+    /// `C`: Collective investment vehicles.
+    Civ = b'C',
+
+    /// `R`: Entitlement (rights).
+    Right = b'R',
+
+    /// `O`: Listed options.
+    ListedOption = b'O',
+
+    /// `F`: Futures.
+    Future = b'F',
+
+    /// `S`: Swaps.
+    Swap = b'S',
+
+    /// `H`: Non-listed and complex listed options.
+    UnlistedOption = b'H',
+
+    /// `I`: Spot.
+    Spot = b'I',
+
+    /// `J`: Forwards.
+    Forward = b'J',
+
+    /// `K`: Strategies.
+    Strategy = b'K',
+
+    /// `L`: Financing.
+    Financing = b'L',
+
+    /// `T`: Referential Instruments.
+    Referential = b'T',
+
+    /// `M`: Misc / Other Instruments.
+    Misc = b'M',
+
+    /// `X`: Not applicable/undefined.
+    Undefined = b'X',
+}
+
+/// The group of a CFI code, the second character.
+///
+/// This is the union of the group characters used by every category. A character's meaning
+/// depends on the category, so each variant is named after its character and its documentation
+/// lists what it means in each category that uses it.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[repr(u8)]
+pub enum Group {
+    /// `A`:
+    ///
+    /// - Asset-backed securities ([`Category::Debt`]).
+    /// - Allotment (bonus) rights ([`Category::Right`]).
+    A = b'A',
+
+    /// `B`:
+    ///
+    /// - Real estate investment trust (REITs) ([`Category::Civ`]).
+    /// - Bonds ([`Category::Debt`]).
+    /// - Baskets ([`Category::Referential`]).
+    B = b'B',
+
+    /// `C`:
+    ///
+    /// - Common/ordinary convertible shares ([`Category::Equity`]).
+    /// - Convertible bonds ([`Category::Debt`]).
+    /// - Call options ([`Category::ListedOption`]).
+    /// - Commodities futures ([`Category::Future`]).
+    /// - Credit ([`Category::Swap`]).
+    /// - Credit ([`Category::UnlistedOption`]).
+    /// - Credit ([`Category::Forward`]).
+    /// - Credit ([`Category::Strategy`]).
+    /// - Currencies ([`Category::Referential`]).
+    /// - Combined instruments ([`Category::Misc`]).
+    C = b'C',
+
+    /// `D`:
+    ///
+    /// - Depositary receipts on equities ([`Category::Equity`]).
+    /// - Depositary receipts on debt instruments ([`Category::Debt`]).
+    /// - Depositary receipts on entitlements ([`Category::Right`]).
+    /// - Stock dividends ([`Category::Referential`]).
+    D = b'D',
+
+    /// `E`:
+    ///
+    /// - Exchange traded funds (ETFs) ([`Category::Civ`]).
+    /// - Structured instruments (without capital protection) ([`Category::Debt`]).
+    /// - Equity ([`Category::Swap`]).
+    /// - Equity ([`Category::UnlistedOption`]).
+    /// - Equity ([`Category::Forward`]).
+    /// - Equity ([`Category::Strategy`]).
+    E = b'E',
+
+    /// `F`:
+    ///
+    /// - Preferred/preference convertible shares ([`Category::Equity`]).
+    /// - Funds of funds ([`Category::Civ`]).
+    /// - Mini-future certificates, constant leverage certificates ([`Category::Right`]).
+    /// - Financial futures ([`Category::Future`]).
+    /// - Foreign exchange ([`Category::Swap`]).
+    /// - Foreign exchange ([`Category::UnlistedOption`]).
+    /// - Foreign exchange ([`Category::Spot`]).
+    /// - Foreign exchange ([`Category::Forward`]).
+    /// - Foreign exchange ([`Category::Strategy`]).
+    F = b'F',
+
+    /// `G`:
+    ///
+    /// - Mortgage-backed securities ([`Category::Debt`]).
+    G = b'G',
+
+    /// `H`:
+    ///
+    /// - Hedge funds ([`Category::Civ`]).
+    H = b'H',
+
+    /// `I`:
+    ///
+    /// - Standard (vanilla) investment funds/mutual funds ([`Category::Civ`]).
+    /// - Indices ([`Category::Referential`]).
+    I = b'I',
+
+    /// `L`:
+    ///
+    /// - Limited partnership units ([`Category::Equity`]).
+    /// - Loan-lease ([`Category::Financing`]).
+    L = b'L',
+
+    /// `M`:
+    ///
+    /// - Others (miscellaneous) ([`Category::Equity`]).
+    /// - Others (miscellaneous) ([`Category::Civ`]).
+    /// - Others (miscellaneous) ([`Category::Debt`]).
+    /// - Others (miscellaneous) ([`Category::Right`]).
+    /// - Others (miscellaneous) ([`Category::ListedOption`]).
+    /// - Others (miscellaneous) ([`Category::Swap`]).
+    /// - Others (miscellaneous) ([`Category::UnlistedOption`]).
+    /// - Others (miscellaneous) ([`Category::Strategy`]).
+    /// - Others (miscellaneous) ([`Category::Referential`]).
+    /// - Other assets (miscellaneous) ([`Category::Misc`]).
+    M = b'M',
+
+    /// `N`:
+    ///
+    /// - Municipal bonds ([`Category::Debt`]).
+    N = b'N',
+
+    /// `P`:
+    ///
+    /// - Preferred/preference shares ([`Category::Equity`]).
+    /// - Private equity funds ([`Category::Civ`]).
+    /// - Purchase rights ([`Category::Right`]).
+    /// - Put options ([`Category::ListedOption`]).
+    P = b'P',
+
+    /// `R`:
+    ///
+    /// - Rates ([`Category::Swap`]).
+    /// - Rates ([`Category::UnlistedOption`]).
+    /// - Rates ([`Category::Forward`]).
+    /// - Rates ([`Category::Strategy`]).
+    /// - Repurchase agreements ([`Category::Financing`]).
+    /// - Interest rates ([`Category::Referential`]).
+    R = b'R',
+
+    /// `S`:
+    ///
+    /// - Common/ordinary shares ([`Category::Equity`]).
+    /// - Pension funds ([`Category::Civ`]).
+    /// - Structured instruments (capital protection) ([`Category::Debt`]).
+    /// - Subscription rights ([`Category::Right`]).
+    /// - Securities lending ([`Category::Financing`]).
+    S = b'S',
+
+    /// `T`:
+    ///
+    /// - Medium-term notes ([`Category::Debt`]).
+    /// - Commodities ([`Category::Swap`]).
+    /// - Commodities ([`Category::UnlistedOption`]).
+    /// - Commodities ([`Category::Spot`]).
+    /// - Commodities ([`Category::Forward`]).
+    /// - Commodities ([`Category::Strategy`]).
+    /// - Commodities ([`Category::Referential`]).
+    T = b'T',
+
+    /// `W`:
+    ///
+    /// - Bonds with warrants attached ([`Category::Debt`]).
+    /// - Warrants ([`Category::Right`]).
+    W = b'W',
+
+    /// `Y`:
+    ///
+    /// - Structured instruments (participation) ([`Category::Equity`]).
+    /// - Money market instruments ([`Category::Debt`]).
+    /// - Mixed assets ([`Category::Strategy`]).
+    Y = b'Y',
+
+    /// `X`: Not applicable/undefined.
+    Undefined = b'X',
+}
+
 /// A hierarchical enumeration of CFI Codes.
 ///
 /// # Examples
@@ -115,26 +327,26 @@ pub enum Code {
     /// `E`: Equities.
     ///
     /// Financial instruments representing an ownership interest in an entity or pool of assets.
-    Equity(equities::Equity) = b'E',
+    Equity(equities::Equity) = Category::Equity as u8,
 
     /// `D`: Debt instruments.
     ///
     /// Financial instruments evidencing monies owed by the issuer to the holder on terms as
     /// specified.
-    Debt(debt::Debt) = b'D',
+    Debt(debt::Debt) = Category::Debt as u8,
 
     /// `C`: Collective investment vehicles.
     ///
     /// Securities representing a portion of assets pooled by investors run by a management company
     /// whose share capital remains separate from such assets and includes issues of shares or
     /// units in the form of, for example, a unit trust, mutual fund, OICVM, OPCVM, SICAV or SICAF.
-    Civ(civ::Civ) = b'C',
+    Civ(civ::Civ) = Category::Civ as u8,
 
     /// `R`: Entitlement (rights).
     ///
     /// Financial instruments providing the holder with the privilege to subscribe to or receive
     /// specific assets on terms specified.
-    Right(rights::Right) = b'R',
+    Right(rights::Right) = Category::Right as u8,
 
     /// `O`: Listed options.
     ///
@@ -142,21 +354,21 @@ pub enum Code {
     /// either the privilege to purchase or the privilege to sell the assets specified at a
     /// predetermined price or formula at or within a time in the future. Where a listed option
     /// cannot be classified within this Category, refer to non-listed and complex listed options.
-    ListedOption(options::Listed) = b'O',
+    ListedOption(options::Listed) = Category::ListedOption as u8,
 
     /// `F`: Futures.
     ///
     /// Contracts, listed on an exchange or regulated market, which obligate the buyer to receive
     /// and the seller to deliver in the future the assets specified at an agreed price. This
     /// includes forwards on regulated markets.
-    Future(futures::Future) = b'F',
+    Future(futures::Future) = Category::Future as u8,
 
     /// `S`: Swaps.
     ///
     /// A swap is an agreement or contract where two counterparties agree to exchange periodic
     /// streams of cash flows with each other. Swaps can be executed with a variety of asset
     /// classes, as listed below.
-    Swap(swaps::Swap) = b'S',
+    Swap(swaps::Swap) = Category::Swap as u8,
 
     /// `H`: Non-listed and complex listed options.
     ///
@@ -164,26 +376,26 @@ pub enum Code {
     /// not captured by the listed options category. An option grants the holder either the
     /// privilege to purchase or the privilege to sell the assets specified at a predetermined
     /// price or formula at or within a time in the future.
-    UnlistedOption(options::Unlisted) = b'H',
+    UnlistedOption(options::Unlisted) = Category::UnlistedOption as u8,
 
     /// `I`: Spot.
     ///
     /// Contracts conducted on the spot market which are bought and sold for cash with immediate
     /// delivery based on market convention for the asset.
-    Spot(spot::Spot) = b'I',
+    Spot(spot::Spot) = Category::Spot as u8,
 
     /// `J`: Forwards.
     ///
     /// Contracts, which are not exchange traded or listed, entered between two parties to buy or
     /// sell the underlying asset at a specified future date at the price specified at the outset
     /// of the contract.
-    Forward(forwards::Forward) = b'J',
+    Forward(forwards::Forward) = Category::Forward as u8,
 
     /// `K`: Strategies.
     ///
     /// This subclause defines a classification of derivative strategies. Strategies are the
     /// simultaneous trading of two or more derivative instruments.
-    Strategy(strategies::Strategy) = b'K',
+    Strategy(strategies::Strategy) = Category::Strategy as u8,
 
     /// `L`: Financing.
     ///
@@ -193,17 +405,17 @@ pub enum Code {
     /// Depending on the exact type of financing transaction, a simultaneous agreement to reverse
     /// the agreement may be entered into at the same time with an agreed-upon future date for the
     /// reverse transaction to take place.
-    Financing(financing::Financing) = b'L',
+    Financing(financing::Financing) = Category::Financing as u8,
 
     /// `T`: Referential Instruments.
     ///
     /// Indicators that are used as a reference for other financial instruments.
-    Referential(referential::Referential) = b'T',
+    Referential(referential::Referential) = Category::Referential as u8,
 
     /// `M`: Misc / Other Instruments.
     ///
     /// Financial instruments that do not fit the above categories as defined.
-    Misc(misc::Misc) = b'M',
+    Misc(misc::Misc) = Category::Misc as u8,
 }
 
 impl Code {
@@ -398,6 +610,52 @@ mod test {
     fn form_as_code_byte(form: Form, expected: u8) {
         assert_eq!(form.as_code_byte(), expected);
         assert_eq!(Form::from_byte(expected), Ok(form));
+    }
+
+    #[yare::parameterized(
+        equity = {Category::Equity, b'E'},
+        debt = {Category::Debt, b'D'},
+        civ = {Category::Civ, b'C'},
+        right = {Category::Right, b'R'},
+        listed_option = {Category::ListedOption, b'O'},
+        future = {Category::Future, b'F'},
+        swap = {Category::Swap, b'S'},
+        unlisted_option = {Category::UnlistedOption, b'H'},
+        spot = {Category::Spot, b'I'},
+        forward = {Category::Forward, b'J'},
+        strategy = {Category::Strategy, b'K'},
+        financing = {Category::Financing, b'L'},
+        referential = {Category::Referential, b'T'},
+        misc = {Category::Misc, b'M'},
+        undefined = {Category::Undefined, b'X'},
+    )]
+    fn category_byte(category: Category, expected: u8) {
+        assert_eq!(category as u8, expected);
+    }
+
+    #[yare::parameterized(
+        a = {Group::A, b'A'},
+        b = {Group::B, b'B'},
+        c = {Group::C, b'C'},
+        d = {Group::D, b'D'},
+        e = {Group::E, b'E'},
+        f = {Group::F, b'F'},
+        g = {Group::G, b'G'},
+        h = {Group::H, b'H'},
+        i = {Group::I, b'I'},
+        l = {Group::L, b'L'},
+        m = {Group::M, b'M'},
+        n = {Group::N, b'N'},
+        p = {Group::P, b'P'},
+        r = {Group::R, b'R'},
+        s = {Group::S, b'S'},
+        t = {Group::T, b'T'},
+        w = {Group::W, b'W'},
+        y = {Group::Y, b'Y'},
+        undefined = {Group::Undefined, b'X'},
+    )]
+    fn group_byte(group: Group, expected: u8) {
+        assert_eq!(group as u8, expected);
     }
 
     #[test]

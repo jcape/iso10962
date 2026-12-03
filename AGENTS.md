@@ -35,8 +35,8 @@ CI also builds with `--no-default-features` (with and without `alloc`) on stable
 
 The CFI code is modeled as a hierarchy that mirrors its byte layout:
 
-- byte 0 is the **category**: `Code` enum in `types/src/lib.rs`, one variant per category letter (`E`, `D`, `C`, ...).
-- byte 1 is the **group**: one category enum per module (`equities::Equity`, `debt::Debt`, `spot::Spot`, ...).
+- byte 0 is the **category**: `Code` enum in `types/src/lib.rs`, one variant per category letter (`E`, `D`, `C`, ...). Its discriminants come from the fieldless `Category` enum (`Code::Equity(..) = Category::Equity as u8`), so add new categories to both.
+- byte 1 is the **group**: one category enum per module (`equities::Equity`, `debt::Debt`, `spot::Spot`, ...). The fieldless `Group` enum in `lib.rs` is the union of every group letter across all categories, with variants named by letter (`Group::C`) because a letter's meaning depends on the category.
 - bytes 2–5 are the **attributes**: each group is a 4-field struct of attribute enums.
 
 Each enum is `#[repr(u8)]` with the ASCII letter as its discriminant, so `Code` is exactly `CFI_LENGTH` (6) bytes.
