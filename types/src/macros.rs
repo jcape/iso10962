@@ -141,6 +141,14 @@ macro_rules! impl_group {
                     )*
                 })
             }
+
+            /// Write the attribute bytes of this group into the given CFI code buffer.
+            #[inline]
+            pub(crate) const fn write_bytes(&self, dst: &mut [u8; crate::CFI_LENGTH]) {
+                $(
+                    dst[$offset + 1] = self.$member() as u8;
+                )*
+            }
         }
 
         impl crate::CfiGroup for $name {
@@ -231,6 +239,20 @@ macro_rules! impl_category {
                         )*
 
                         other => Err(crate::error::Error::InvalidGroup(other as char))
+                    }
+                }
+
+                /// Write the group and attribute bytes of this value into the given CFI code
+                /// buffer.
+                #[inline]
+                pub(crate) const fn write_bytes(&self, dst: &mut [u8; crate::CFI_LENGTH]) {
+                    match self {
+                        $(
+                            Self::$variant(group) => {
+                                dst[crate::GROUP_IDX] = $value;
+                                group.write_bytes(dst);
+                            }
+                        )*
                     }
                 }
             }

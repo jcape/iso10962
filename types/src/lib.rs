@@ -21,8 +21,12 @@ pub mod swaps;
 
 mod error;
 mod macros;
+mod mask;
 
-pub use crate::error::{Error, Result};
+pub use crate::{
+    error::{Error, Result},
+    mask::{Mask, MaskBuilder},
+};
 
 /// The length of a CFI code, in bytes.
 pub const CFI_LENGTH: usize = 6;
@@ -144,9 +148,6 @@ pub enum Category {
 
     /// `M`: Misc / Other Instruments.
     Misc = b'M',
-
-    /// `X`: Not applicable/undefined.
-    Undefined = b'X',
 }
 
 /// The group of a CFI code, the second character.
@@ -306,9 +307,6 @@ pub enum Group {
     /// - Money market instruments ([`Category::Debt`]).
     /// - Mixed assets ([`Category::Strategy`]).
     Y = b'Y',
-
-    /// `X`: Not applicable/undefined.
-    Undefined = b'X',
 }
 
 /// A hierarchical enumeration of CFI Codes.
@@ -556,6 +554,53 @@ impl Code {
             other => Err(Error::InvalidCategory(other as char)),
         }
     }
+
+    /// Get the category of this code.
+    #[inline]
+    #[must_use]
+    pub const fn category(&self) -> Category {
+        match self {
+            Self::Equity(_) => Category::Equity,
+            Self::Debt(_) => Category::Debt,
+            Self::Civ(_) => Category::Civ,
+            Self::Right(_) => Category::Right,
+            Self::ListedOption(_) => Category::ListedOption,
+            Self::Future(_) => Category::Future,
+            Self::Swap(_) => Category::Swap,
+            Self::UnlistedOption(_) => Category::UnlistedOption,
+            Self::Spot(_) => Category::Spot,
+            Self::Forward(_) => Category::Forward,
+            Self::Strategy(_) => Category::Strategy,
+            Self::Financing(_) => Category::Financing,
+            Self::Referential(_) => Category::Referential,
+            Self::Misc(_) => Category::Misc,
+        }
+    }
+
+    /// Get the 6-byte ASCII representation of this code.
+    #[inline]
+    #[must_use]
+    pub const fn to_bytes(&self) -> [u8; CFI_LENGTH] {
+        let mut dst = [0; CFI_LENGTH];
+        dst[CATEGORY_IDX] = self.category() as u8;
+        match self {
+            Self::Equity(value) => value.write_bytes(&mut dst),
+            Self::Debt(value) => value.write_bytes(&mut dst),
+            Self::Civ(value) => value.write_bytes(&mut dst),
+            Self::Right(value) => value.write_bytes(&mut dst),
+            Self::ListedOption(value) => value.write_bytes(&mut dst),
+            Self::Future(value) => value.write_bytes(&mut dst),
+            Self::Swap(value) => value.write_bytes(&mut dst),
+            Self::UnlistedOption(value) => value.write_bytes(&mut dst),
+            Self::Spot(value) => value.write_bytes(&mut dst),
+            Self::Forward(value) => value.write_bytes(&mut dst),
+            Self::Strategy(value) => value.write_bytes(&mut dst),
+            Self::Financing(value) => value.write_bytes(&mut dst),
+            Self::Referential(value) => value.write_bytes(&mut dst),
+            Self::Misc(value) => value.write_bytes(&mut dst),
+        }
+        dst
+    }
 }
 
 macros::impl_attr! {
@@ -627,7 +672,6 @@ mod test {
         financing = {Category::Financing, b'L'},
         referential = {Category::Referential, b'T'},
         misc = {Category::Misc, b'M'},
-        undefined = {Category::Undefined, b'X'},
     )]
     fn category_byte(category: Category, expected: u8) {
         assert_eq!(category as u8, expected);
@@ -652,7 +696,6 @@ mod test {
         t = {Group::T, b'T'},
         w = {Group::W, b'W'},
         y = {Group::Y, b'Y'},
-        undefined = {Group::Undefined, b'X'},
     )]
     fn group_byte(group: Group, expected: u8) {
         assert_eq!(group as u8, expected);
@@ -707,6 +750,20 @@ mod test {
     fn code_is_misc(src: &[u8; CFI_LENGTH]) {
         let code = Code::from_bytes(src).expect("valid code");
         assert!(code.is_misc());
+    }
+
+    #[yare::parameterized(
+        common = {b"ESVUFR"},
+        forward = {b"JESXCP"},
+        strategy = {b"KRXXXX"},
+        financing = {b"LRSTXH"},
+        referential = {b"TIECNX"},
+        misc = {b"MCAUXR"},
+    )]
+    fn code_to_bytes_round_trip(src: &[u8; CFI_LENGTH]) {
+        let code = Code::from_bytes(src).expect("valid code");
+        assert_eq!(&code.to_bytes(), src);
+        assert_eq!(code.category() as u8, src[0]);
     }
 }
 
