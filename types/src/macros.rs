@@ -77,6 +77,11 @@ macro_rules! impl_attr {
                 fn from_code_byte(value: u8) -> crate::error::Result<Self> {
                     Self::from_byte(value)
                 }
+
+                #[inline]
+                fn as_code_byte(&self) -> u8 {
+                    *self as u8
+                }
             }
 
             $(

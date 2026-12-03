@@ -41,6 +41,9 @@ pub trait Attr: Sized {
     ///
     /// - A specific value if a given character position contains an invald value.
     fn from_code_byte(value: u8) -> Result<Self>;
+
+    /// Get the ASCII byte used to represent this attribute in a CFI code.
+    fn as_code_byte(&self) -> u8;
 }
 
 /// A trait implemented by CFI code attributes used to parse a code out of a byte slice.
@@ -384,6 +387,23 @@ mod test {
     )]
     fn form_is(form: Form, func: fn(&Form) -> bool) {
         assert!(func(&form));
+    }
+
+    #[yare::parameterized(
+        bearer = {Form::Bearer, b'B'},
+        registered = {Form::Registered, b'R'},
+        bearer_registered = {Form::BearerRegistered, b'N'},
+        other = {Form::Other, b'M'},
+    )]
+    fn form_as_code_byte(form: Form, expected: u8) {
+        assert_eq!(form.as_code_byte(), expected);
+        assert_eq!(Form::from_byte(expected), Ok(form));
+    }
+
+    #[test]
+    fn not_applicable_as_code_byte() {
+        let value = NotApplicable::Undefined;
+        assert_eq!(value.as_code_byte(), b'X');
     }
 
     #[yare::parameterized(
