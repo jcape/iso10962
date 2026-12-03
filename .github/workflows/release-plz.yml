@@ -27,10 +27,11 @@ jobs:
         with:
           toolchain: stable
       - name: Generate GitHub token
-        uses: actions/create-github-app-token@v2
+        # yamllint disable-line rule:line-length
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: generate-token
         with:
-          app-id: ${{ secrets.APP_ID }}
+          client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
           permission-contents: write
       - name: Run release-plz
@@ -47,6 +48,7 @@ jobs:
     if: ${{ github.repository_owner == 'jcape' }}
     permissions:
       contents: read
+      id-token: write
     concurrency:
       group: release-plz-${{ github.ref }}
       cancel-in-progress: false
@@ -61,11 +63,13 @@ jobs:
         with:
           toolchain: stable
       - name: Generate GitHub token
-        uses: actions/create-github-app-token@v2
+        # yamllint disable-line rule:line-length
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
         id: generate-token
         with:
-          app-id: ${{ secrets.APP_ID }}
+          client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: Run release-plz
         id: release-plz
         uses: release-plz/action@v0.5
