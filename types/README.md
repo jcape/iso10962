@@ -56,12 +56,9 @@ let aapl_code = Code::Equity(
 assert_eq!(6, mem::size_of::<Code>());
 assert_eq!(1, mem::align_of::<Code>());
 
-let expected_bytes = *b"ESVUFR";
+let expected_bytes = b"ESVUFR";
+let actual_bytes = aapl_code.as_bytes();
 
-let safe_bytes = aapl_code.to_bytes();
-let actual_bytes = unsafe { mem::transmute::<Code, [u8; 6]>(aapl_code) };
-
-assert_eq!(expected_bytes, safe_bytes);
 assert_eq!(expected_bytes, actual_bytes);
 ```
 

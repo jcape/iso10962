@@ -123,14 +123,14 @@ impl Mask {
 impl PartialEq<Code> for Mask {
     #[inline]
     fn eq(&self, other: &Code) -> bool {
-        self.matches(&other.to_bytes())
+        self.matches(other.as_bytes())
     }
 }
 
 impl PartialEq<Mask> for Code {
     #[inline]
     fn eq(&self, other: &Mask) -> bool {
-        other.matches(&self.to_bytes())
+        other.matches(self.as_bytes())
     }
 }
 

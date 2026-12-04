@@ -23,6 +23,12 @@ mod error;
 mod macros;
 mod mask;
 
+use crate::{
+    equities::Equity, financing::Financing, forwards::Forward, misc::Misc,
+    referential::Referential, strategies::Strategy,
+};
+use core::mem;
+
 pub use crate::{
     error::{Error, Result},
     mask::{Mask, MaskBuilder},
@@ -325,7 +331,7 @@ pub enum Code {
     /// `E`: Equities.
     ///
     /// Financial instruments representing an ownership interest in an entity or pool of assets.
-    Equity(equities::Equity) = Category::Equity as u8,
+    Equity(Equity) = Category::Equity as u8,
 
     /// `D`: Debt instruments.
     ///
@@ -387,13 +393,13 @@ pub enum Code {
     /// Contracts, which are not exchange traded or listed, entered between two parties to buy or
     /// sell the underlying asset at a specified future date at the price specified at the outset
     /// of the contract.
-    Forward(forwards::Forward) = Category::Forward as u8,
+    Forward(Forward) = Category::Forward as u8,
 
     /// `K`: Strategies.
     ///
     /// This subclause defines a classification of derivative strategies. Strategies are the
     /// simultaneous trading of two or more derivative instruments.
-    Strategy(strategies::Strategy) = Category::Strategy as u8,
+    Strategy(Strategy) = Category::Strategy as u8,
 
     /// `L`: Financing.
     ///
@@ -403,17 +409,17 @@ pub enum Code {
     /// Depending on the exact type of financing transaction, a simultaneous agreement to reverse
     /// the agreement may be entered into at the same time with an agreed-upon future date for the
     /// reverse transaction to take place.
-    Financing(financing::Financing) = Category::Financing as u8,
+    Financing(Financing) = Category::Financing as u8,
 
     /// `T`: Referential Instruments.
     ///
     /// Indicators that are used as a reference for other financial instruments.
-    Referential(referential::Referential) = Category::Referential as u8,
+    Referential(Referential) = Category::Referential as u8,
 
     /// `M`: Misc / Other Instruments.
     ///
     /// Financial instruments that do not fit the above categories as defined.
-    Misc(misc::Misc) = Category::Misc as u8,
+    Misc(Misc) = Category::Misc as u8,
 }
 
 impl Code {
@@ -527,32 +533,44 @@ impl Code {
         }
 
         match src[CATEGORY_IDX] {
-            b'E' => match equities::Equity::from_bytes(src) {
+            b'E' => match Equity::from_bytes(src) {
                 Ok(value) => Ok(Self::Equity(value)),
                 Err(error) => Err(error),
             },
-            b'J' => match forwards::Forward::from_bytes(src) {
+            b'J' => match Forward::from_bytes(src) {
                 Ok(value) => Ok(Self::Forward(value)),
                 Err(error) => Err(error),
             },
-            b'K' => match strategies::Strategy::from_bytes(src) {
+            b'K' => match Strategy::from_bytes(src) {
                 Ok(value) => Ok(Self::Strategy(value)),
                 Err(error) => Err(error),
             },
-            b'L' => match financing::Financing::from_bytes(src) {
+            b'L' => match Financing::from_bytes(src) {
                 Ok(value) => Ok(Self::Financing(value)),
                 Err(error) => Err(error),
             },
-            b'T' => match referential::Referential::from_bytes(src) {
+            b'T' => match Referential::from_bytes(src) {
                 Ok(value) => Ok(Self::Referential(value)),
                 Err(error) => Err(error),
             },
-            b'M' => match misc::Misc::from_bytes(src) {
+            b'M' => match Misc::from_bytes(src) {
                 Ok(value) => Ok(Self::Misc(value)),
                 Err(error) => Err(error),
             },
             other => Err(Error::InvalidCategory(other as char)),
         }
+    }
+
+    /// Parse the given string slice into a code.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::InvalidLength`] if the bytes given are not [`CFI_LENGTH`].
+    /// - Other errors if one of the characters given is not one of the supported character
+    ///   sequences in this standard.
+    #[inline]
+    pub const fn from_str_slice(src: &str) -> Result<Self> {
+        Self::from_bytes(src.as_bytes())
     }
 
     /// Get the category of this code.
@@ -577,29 +595,79 @@ impl Code {
         }
     }
 
-    /// Get the 6-byte ASCII representation of this code.
+    /// Get the ASCII bytes of this code.
     #[inline]
     #[must_use]
-    pub const fn to_bytes(&self) -> [u8; CFI_LENGTH] {
-        let mut dst = [0; CFI_LENGTH];
-        dst[CATEGORY_IDX] = self.category() as u8;
-        match self {
-            Self::Equity(value) => value.write_bytes(&mut dst),
-            Self::Debt(value) => value.write_bytes(&mut dst),
-            Self::Civ(value) => value.write_bytes(&mut dst),
-            Self::Right(value) => value.write_bytes(&mut dst),
-            Self::ListedOption(value) => value.write_bytes(&mut dst),
-            Self::Future(value) => value.write_bytes(&mut dst),
-            Self::Swap(value) => value.write_bytes(&mut dst),
-            Self::UnlistedOption(value) => value.write_bytes(&mut dst),
-            Self::Spot(value) => value.write_bytes(&mut dst),
-            Self::Forward(value) => value.write_bytes(&mut dst),
-            Self::Strategy(value) => value.write_bytes(&mut dst),
-            Self::Financing(value) => value.write_bytes(&mut dst),
-            Self::Referential(value) => value.write_bytes(&mut dst),
-            Self::Misc(value) => value.write_bytes(&mut dst),
+    #[expect(
+        unsafe_code,
+        reason = "Alignment, size, and contents are guaranteed to be 6 bytes of US ASCII in all cases."
+    )]
+    pub const fn as_bytes(&self) -> &[u8; CFI_LENGTH] {
+        // SAFETY: An invariant of all types in this enum hierarchy is that alignment, size, and
+        //         contents are guaranted 6 bytes of US ASCII in all cases.
+        unsafe { mem::transmute::<&Code, &[u8; CFI_LENGTH]>(self) }
+    }
+
+    /// Retrieve the string representation of this code.
+    #[inline]
+    #[must_use]
+    #[expect(
+        unsafe_code,
+        reason = "The in-memory representation of a Code is 6 ASCII-7 characters."
+    )]
+    pub const fn as_str(&self) -> &str {
+        // SAFETY: The in-memory representation of a Code is 6 ASCII-7 characters.
+        unsafe { str::from_utf8_unchecked(self.as_bytes()) }
+    }
+
+    /// Transform this enum into it's underlying ASCII bytes.
+    #[inline]
+    #[must_use]
+    #[expect(
+        unsafe_code,
+        reason = "Alignment, size, and contents are guaranteed to be 6 bytes of US ASCII in all cases."
+    )]
+    pub const fn into_bytes(self) -> [u8; CFI_LENGTH] {
+        // SAFETY: An invariant of all types in this enum hierarchy is that alignment, size, and
+        //         contents are guaranted 6 bytes of US ASCII in all cases.
+        unsafe { mem::transmute::<Code, [u8; CFI_LENGTH]>(self) }
+    }
+
+    /// Safely write the 6-byte ASCII representation of this code into the given byte array.
+    #[inline]
+    pub const fn write_byte_array(&self, dst: &mut [u8; CFI_LENGTH]) {
+        *dst = self.into_bytes();
+    }
+
+    /// Write the bytes for this code into the given slice.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::InvalidLength`] when the destination buffer is not at least six bytes.
+    #[inline]
+    pub const fn write_bytes(&self, dst: &mut [u8]) -> Result<()> {
+        if dst.len() < CFI_LENGTH {
+            return Err(Error::InvalidLength);
         }
-        dst
+
+        dst[CATEGORY_IDX] = self.category() as u8;
+
+        match self {
+            Self::Equity(value) => value.write_bytes(dst),
+            Self::Debt(value) => value.write_bytes(dst),
+            Self::Civ(value) => value.write_bytes(dst),
+            Self::Right(value) => value.write_bytes(dst),
+            Self::ListedOption(value) => value.write_bytes(dst),
+            Self::Future(value) => value.write_bytes(dst),
+            Self::Swap(value) => value.write_bytes(dst),
+            Self::UnlistedOption(value) => value.write_bytes(dst),
+            Self::Spot(value) => value.write_bytes(dst),
+            Self::Forward(value) => value.write_bytes(dst),
+            Self::Strategy(value) => value.write_bytes(dst),
+            Self::Financing(value) => value.write_bytes(dst),
+            Self::Referential(value) => value.write_bytes(dst),
+            Self::Misc(value) => value.write_bytes(dst),
+        }
     }
 }
 
@@ -629,6 +697,22 @@ macros::impl_attr! {
     pub enum NotApplicable[2, 3, 4, 5] {
         /// Not applicable/undefined.
         Undefined = b'X', "X";
+    }
+}
+
+macros::impl_attr! {
+    /// Standardized/non-standardized.
+    ///
+    /// Indicates whether the terms of the contract are standardized or not.
+    pub enum Standardized[4, 5] {
+        /// Standardized (the underlying instruments, exercise price, expiration date and contract
+        /// size of the options are standardized; these options are traded on special option
+        /// exchanges).
+        Standardized = b'S', "S";
+
+        /// Non-standardized (options traded on option exchanges which have non-standard delivery
+        /// or expiry terms).
+        NonStandardized = b'N', "N";
     }
 }
 
@@ -760,25 +844,9 @@ mod test {
         referential = {b"TIECNX"},
         misc = {b"MCAUXR"},
     )]
-    fn code_to_bytes_round_trip(src: &[u8; CFI_LENGTH]) {
+    fn code_into_bytes_round_trip(src: &[u8; CFI_LENGTH]) {
         let code = Code::from_bytes(src).expect("valid code");
-        assert_eq!(&code.to_bytes(), src);
+        assert_eq!(&code.into_bytes(), src);
         assert_eq!(code.category() as u8, src[0]);
-    }
-}
-
-macros::impl_attr! {
-    /// Standardized/non-standardized.
-    ///
-    /// Indicates whether the terms of the contract are standardized or not.
-    pub enum Standardized[4, 5] {
-        /// Standardized (the underlying instruments, exercise price, expiration date and contract
-        /// size of the options are standardized; these options are traded on special option
-        /// exchanges).
-        Standardized = b'S', "S";
-
-        /// Non-standardized (options traded on option exchanges which have non-standard delivery
-        /// or expiry terms).
-        NonStandardized = b'N', "N";
     }
 }

@@ -143,11 +143,22 @@ macro_rules! impl_group {
             }
 
             /// Write the attribute bytes of this group into the given CFI code buffer.
+            ///
+            /// # Errors
+            ///
+            /// - [`Error::InvalidLength`](crate::Error::InvalidLength) if the buffer is shorter
+            ///   than [`CFI_LENGTH`](crate::CFI_LENGTH) bytes.
             #[inline]
-            pub(crate) const fn write_bytes(&self, dst: &mut [u8; crate::CFI_LENGTH]) {
+            pub(crate) const fn write_bytes(&self, dst: &mut [u8]) -> crate::error::Result<()> {
+                if dst.len() < crate::CFI_LENGTH {
+                    return Err(crate::error::Error::InvalidLength);
+                }
+
                 $(
                     dst[$offset + 1] = self.$member() as u8;
                 )*
+
+                Ok(())
             }
         }
 
@@ -244,13 +255,22 @@ macro_rules! impl_category {
 
                 /// Write the group and attribute bytes of this value into the given CFI code
                 /// buffer.
+                ///
+                /// # Errors
+                ///
+                /// - [`Error::InvalidLength`](crate::Error::InvalidLength) if the buffer is
+                ///   shorter than [`CFI_LENGTH`](crate::CFI_LENGTH) bytes.
                 #[inline]
-                pub(crate) const fn write_bytes(&self, dst: &mut [u8; crate::CFI_LENGTH]) {
+                pub(crate) const fn write_bytes(&self, dst: &mut [u8]) -> crate::error::Result<()> {
+                    if dst.len() < crate::CFI_LENGTH {
+                        return Err(crate::error::Error::InvalidLength);
+                    }
+
                     match self {
                         $(
                             Self::$variant(group) => {
                                 dst[crate::GROUP_IDX] = $value;
-                                group.write_bytes(dst);
+                                group.write_bytes(dst)
                             }
                         )*
                     }
