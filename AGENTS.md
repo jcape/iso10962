@@ -53,12 +53,6 @@ The string literal in each macro arm is only used in generated docs; the byte li
 
 Attributes shared across categories live in `lib.rs` (`Form`, `NotApplicable`, `Standardized`) or in `shared.rs` (`Ownership`). Category-specific attributes live in their category module. `shared.rs` also holds the all-`X` `Other` group used by listed options, referential, rights, and strategies.
 
-### Current state
-
-The work is incomplete:
-
-- Every `Code` variant has a category module, but `Code::from_bytes` only dispatches some of them so far. `E`, `J`, `K`, `L`, `T`, and `M` are wired in; `C`, `D`, `R`, `O`, `F`, `S`, `H`, and `I` are not.
-
 The staged `cfi-20210507-current.xlsx` at the repo root appears to be the CFI code list used as reference data for the code values.
 
 ## Doc comments

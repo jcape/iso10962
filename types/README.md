@@ -9,30 +9,19 @@ This crate provides `no-std`, `no-alloc` compatible data structures for use when
 For example, the code for a standard equity (e.g. `AAPL`) would use a code `ESVUFR` to identify the characteristics of the stock:
 
 <!-- markdownlint-disable MD033 -->
-<pre>┌────────────────────┐
-│ <span style="color: #4b0; background-color: #130;"> E </span><span style="color: #4ab0f0; background-color: #012;"> S </span><span style="color: #aaa; background: #444;"> V  U  F  R </span> │
-└──┬──┬──┬──┬──┬──┬──┘
+<pre>╔════════════════════╗
+║ <span style="background-color: #4b0; color: #130;"> E </span><span style="background-color: #4ab0f0; color: #012;"> S </span><span style="color: #aaa; background: #444;"> V  U  F  R </span> ║
+╚══╤══╤══╤══╤══╤══╤══╝
    │  │  │  │  │  └──<span style="color: #aaa; background: #444;"> Attribute 4 (form): Registered </span>
    │  │  │  │  └─────<span style="color: #aaa; background: #444;"> Attribute 3 (payment status): Fully paid  </span>
    │  │  │  └────────<span style="color: #aaa; background: #444;"> Attribute 2 (ownership/transfer restrictions): Free  </span>
    │  │  └───────────<span style="color: #aaa; background: #444;"> Attribute 1 (voting right): Voting  </span>
-   │  └──────────────<span style="color: #4ab0f0; background-color: #012;"> Group: Common/ordinary shares </span>
-   └─────────────────<span style="color: #4b0; background-color: #130;"> Category: Equities </span>
+   │  └──────────────<span style="background-color: #4ab0f0; color: #012;"> Group: Common/ordinary shares </span>
+   └─────────────────<span style="background-color: #4b0; color: #130;"> Category: Equities </span>
 </pre>
+
+This means the full <tt><span style="background-color: #4b0; color: #130;">&nbsp;E&nbsp;</span><span style="background-color: #4ab0f0; color: #012;">&nbsp;S&nbsp;</span><span style="color: #aaa; background: #444;">&nbsp;V&nbsp;&nbsp;U&nbsp;&nbsp;F&nbsp;&nbsp;R&nbsp;</span></tt> string can be safely parsed into type-safe Rust, can be passed around, making "CFI codes are valid" into an invariant:
 <!-- markdownlint-enable MD033 -->
-
-Or, with reference to the types:
-
-| | Char | Rust Type |
-| - | - | - |
-| Category | `E` | [`Code::Equity`](crate::Code::Equity) |
-| Group | `S` | [`Equity::Common`](crate::equities::Equity::Common) |
-| Attr 1 | `V` | [`VotingRight::Voting`](crate::equities::VotingRight) |
-| Attr 2 | `U` | [`Ownership::Free`](crate::shared::Ownership) |
-| Attr 3 | `F` | [`PaymentStatus::Fully`](crate::equities::PaymentStatus) |
-| Attr 4 | `R` | [`Form::Registered`](crate::Form::Registered) |
-
-The primary type used to represent this data is the top-level [`Code`] enum, which provides a nested enumeration with a compact representation of the code (i.e. the in-memory size and alignment of a `Code` enum is 6 bytes, and the bytes map to the ASCII characters):
 
 ```rust
 use core::mem;
@@ -56,10 +45,54 @@ let aapl_code = Code::Equity(
 assert_eq!(6, mem::size_of::<Code>());
 assert_eq!(1, mem::align_of::<Code>());
 
-let expected_bytes = b"ESVUFR";
-let actual_bytes = aapl_code.as_bytes();
+let expected = "ESVUFR";
+let actual = aapl_code.as_str();
 
-assert_eq!(expected_bytes, actual_bytes);
+assert_eq!(expected, actual);
+```
+
+The primary type used to represent this data is the top-level [`Code`] enum, which provides a nested enumeration with a compact representation of the code (i.e. the in-memory size and alignment of a `Code` enum is 6 bytes, and the bytes map to the ASCII characters):
+
+<!-- markdownlint-disable MD033 -->
+| Char | Pos | Rust Type |
+| - | - | - |
+| <span style="background-color: #4b0; color: #130;"><tt>&nbsp;E&nbsp;</tt></span> | Category | [`Code::Equity`](crate::Code::Equity) |
+| <span style="background-color: #4ab0f0; color: #012;"><tt>&nbsp;S&nbsp;</tt></span> | Group | [`Equity::Common`](crate::equities::Equity::Common) |
+| <span style="color: #aaa; background: #444;"><tt>&nbsp;V&nbsp;</tt></span> | Attr 1 | [`VotingRight::Voting`](crate::equities::VotingRight) |
+| <span style="color: #aaa; background: #444;"><tt>&nbsp;U&nbsp;</tt></span> | Attr 2 | [`Ownership::Free`](crate::shared::Ownership) |
+| <span style="color: #aaa; background: #444;"><tt>&nbsp;F&nbsp;</tt></span> | Attr 3 | [`PaymentStatus::Fully`](crate::equities::PaymentStatus) |
+| <span style="color: #aaa; background: #444;"><tt>&nbsp;R&nbsp;</tt></span> | Attr 4 | [`Form::Registered`](crate::Form::Registered) |
+<!-- markdownlint-enable MD033 -->
+
+## Strings
+
+Obviously, this can be built from strings as well:
+
+```rust
+use iso10962_types::{
+    Code, Form,
+    equities::{Equity, Common, VotingRight, PaymentStatus},
+    shared::Ownership
+};
+
+const SRC: &str = "ESVUFR";
+
+let expected = Code::Equity(
+    Equity::Common(
+        Common {
+            voting_right: VotingRight::Voting,
+            ownership: Ownership::Free,
+            payment_status: PaymentStatus::Fully,
+            form: Form::Registered,
+        }
+    )
+);
+
+let actual = Code::from_str_slice(SRC).expect("valid code");
+let dst = actual.as_str();
+
+assert_eq!(expected, actual);
+assert_eq!(SRC, dst);
 ```
 
 ## Masks

@@ -91,6 +91,52 @@ macro_rules! impl_attr {
     };
 }
 
+/// Generate the union of every attribute letter used at one byte position.
+macro_rules! impl_attr_union {
+    (
+        $(#[$doc:meta])*
+        pub enum $name:ident[$idx:literal] {
+            $($variant:ident = $value:literal,)+
+        }
+    ) => {
+        $(#[$doc])*
+        #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+        #[repr(u8)]
+        pub enum $name {
+            $(
+                #[doc = concat!("`", stringify!($variant), "`.")]
+                $variant = $value,
+            )+
+        }
+
+        impl $name {
+            #[doc = concat!(
+                "Parse the given ASCII byte into an attribute letter for position ",
+                stringify!($idx),
+                ".",
+            )]
+            ///
+            /// - This only checks that some group uses the byte at this position.
+            /// - It does not check that the byte is valid for a particular group.
+            /// - It does not accept `X`, which is a wildcard in a [`Mask`](crate::Mask).
+            ///
+            /// # Errors
+            ///
+            /// - [`Error::InvalidAttribute`](crate::Error::InvalidAttribute) if no group uses
+            ///   the byte at this position.
+            #[inline]
+            pub const fn from_byte(value: u8) -> crate::error::Result<Self> {
+                match value {
+                    $(
+                        $value => Ok(Self::$variant),
+                    )+
+                    other => Err(crate::error::Error::InvalidAttribute($idx, other as char)),
+                }
+            }
+        }
+    };
+}
+
 /// Generate a new group.
 macro_rules! impl_group {
     {
@@ -281,5 +327,6 @@ macro_rules! impl_category {
 }
 
 pub(crate) use impl_attr;
+pub(crate) use impl_attr_union;
 pub(crate) use impl_category;
 pub(crate) use impl_group;

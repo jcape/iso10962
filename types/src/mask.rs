@@ -1,6 +1,9 @@
 //! CFI code masks, used to match codes with wildcards.
 
-use crate::{AttrPos, CATEGORY_IDX, CFI_LENGTH, Category, Code, GROUP_IDX, Group};
+use crate::{
+    Attr1, Attr2, Attr3, Attr4, AttrPos, CATEGORY_IDX, CFI_LENGTH, Category, Code, Error,
+    GROUP_IDX, Group, Result,
+};
 
 /// The byte used as a wildcard in a [`Mask`].
 const WILDCARD: u8 = b'X';
@@ -96,11 +99,83 @@ impl Mask {
         Self(*b"OPXIXX"),
     ];
 
+    /// Parse the given bytes into a mask.
+    ///
+    /// - Any byte may be `X`, which is a wildcard.
+    /// - Each other byte must be valid at its position in some CFI code.
+    /// - The bytes are not checked against each other. For example, `EBXXXX` is allowed even
+    ///   though no equity group uses `B`.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::InvalidLength`] if the byte slice is not [`CFI_LENGTH`] bytes.
+    /// - [`Error::InvalidCategory`] if the first byte is not a known category.
+    /// - [`Error::InvalidGroup`] if the second byte is not a known group.
+    /// - [`Error::InvalidAttribute`] if a later byte is not a known attribute at its position.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use iso10962_types::{Code, Error, Mask};
+    ///
+    /// let mask = Mask::from_bytes(b"ESXXXX").expect("valid mask");
+    /// let common_shares = Code::from_bytes(b"ESVUFR").expect("valid code");
+    ///
+    /// assert_eq!(mask, common_shares);
+    /// assert_eq!(Mask::from_bytes(b"ZSXXXX"), Err(Error::InvalidCategory('Z')));
+    /// assert_eq!(Mask::from_bytes(b"XXXXXW"), Err(Error::InvalidAttribute(5, 'W')));
+    /// ```
+    #[inline]
+    pub const fn from_bytes(src: &[u8]) -> Result<Self> {
+        let Some(bytes) = src.first_chunk::<CFI_LENGTH>() else {
+            return Err(Error::InvalidLength);
+        };
+        if src.len() != CFI_LENGTH {
+            return Err(Error::InvalidLength);
+        }
+
+        let mut idx = 0;
+        while idx < CFI_LENGTH {
+            let value = bytes[idx];
+            let valid = value == WILDCARD
+                || match idx {
+                    CATEGORY_IDX => Category::from_byte(value).is_ok(),
+                    GROUP_IDX => Group::from_byte(value).is_ok(),
+                    2 => Attr1::from_byte(value).is_ok(),
+                    3 => Attr2::from_byte(value).is_ok(),
+                    4 => Attr3::from_byte(value).is_ok(),
+                    _ => Attr4::from_byte(value).is_ok(),
+                };
+
+            if !valid {
+                return Err(match idx {
+                    CATEGORY_IDX => Error::InvalidCategory(value as char),
+                    GROUP_IDX => Error::InvalidGroup(value as char),
+                    _ => Error::InvalidAttribute(idx, value as char),
+                });
+            }
+
+            idx += 1;
+        }
+
+        Ok(Self(*bytes))
+    }
+
     /// Get the bytes of this mask.
     #[inline]
     #[must_use]
     pub const fn as_bytes(&self) -> &[u8; CFI_LENGTH] {
         &self.0
+    }
+
+    /// Get the string representation of this mask.
+    #[inline]
+    #[must_use]
+    #[expect(unsafe_code, reason = "A mask is a wrapper`round 6 ASCII-7 bytes.")]
+    pub const fn as_str(&self) -> &str {
+        // SAFETY: Masks can only be created from valid ASCII strings or via the builder which
+        //         requires an ASCII character representation at each position.
+        unsafe { str::from_utf8_unchecked(&self.0) }
     }
 
     /// Whether the given CFI code bytes match this mask, treating `X` bytes in the mask as
@@ -156,7 +231,27 @@ impl MaskBuilder {
     #[inline]
     #[must_use]
     pub const fn new() -> Self {
-        Self { mask: Mask::ANY }
+        Self::from_mask(Mask::ANY)
+    }
+
+    /// Create a new builder from the given mask.
+    #[inline]
+    #[must_use]
+    pub const fn from_mask(mask: Mask) -> Self {
+        Self { mask }
+    }
+
+    /// Try to create a new mask builder from the given bytes.
+    ///
+    /// # Errors
+    ///
+    /// - The same errors as [`Mask::from_bytes`].
+    #[inline]
+    pub const fn from_bytes(bytes: &[u8]) -> Result<Self> {
+        match Mask::from_bytes(bytes) {
+            Ok(mask) => Ok(Self::from_mask(mask)),
+            Err(error) => Err(error),
+        }
     }
 
     /// Set the category (first) byte, or a wildcard if `None`.
@@ -167,6 +262,7 @@ impl MaskBuilder {
             Some(category) => category as u8,
             None => WILDCARD,
         };
+
         self
     }
 
@@ -190,7 +286,9 @@ impl MaskBuilder {
     #[must_use]
     pub fn attr<const N: usize, A: AttrPos<N>>(mut self, attr: Option<A>) -> Self {
         const { assert!(N > GROUP_IDX && N < CFI_LENGTH, "not an attribute position") };
+
         self.mask.0[N] = attr.map_or(WILDCARD, |attr| attr.as_code_byte());
+
         self
     }
 
@@ -253,6 +351,52 @@ mod test {
             .attr::<4, _>(Some(NotApplicable::Undefined))
             .build();
         assert_eq!(mask.as_bytes(), b"MXXXXX");
+    }
+
+    #[yare::parameterized(
+        all_wildcard = {b"XXXXXX"},
+        code = {b"ESVUFR"},
+        group_only = {b"XSXXXX"},
+        mismatched_group = {b"EBXXXX"},
+        cat_option = {b"OCXSXX"},
+        last_attr = {b"XXXXXY"},
+    )]
+    fn from_bytes_valid(bytes: &[u8; CFI_LENGTH]) {
+        let mask = Mask::from_bytes(bytes).expect("valid mask");
+        assert_eq!(mask.as_bytes(), bytes);
+        assert_eq!(
+            MaskBuilder::from_bytes(bytes).map(MaskBuilder::build),
+            Ok(mask)
+        );
+    }
+
+    #[test]
+    fn from_bytes_predefined() {
+        let predefined = Mask::US_CAT_REPORTABLE_EQUITIES
+            .iter()
+            .chain(Mask::US_CAT_REPORTABLE_OPTIONS)
+            .chain([&Mask::ANY]);
+        for mask in predefined {
+            assert_eq!(Mask::from_bytes(mask.as_bytes()), Ok(*mask));
+        }
+    }
+
+    #[yare::parameterized(
+        empty = {b"", Error::InvalidLength},
+        short = {b"ESXXX", Error::InvalidLength},
+        long = {b"ESXXXXX", Error::InvalidLength},
+        category = {b"ZXXXXX", Error::InvalidCategory('Z')},
+        lowercase_category = {b"eXXXXX", Error::InvalidCategory('e')},
+        group = {b"XZXXXX", Error::InvalidGroup('Z')},
+        attr1 = {b"XXxXXX", Error::InvalidAttribute(2, 'x')},
+        attr2 = {b"XXX\0XX", Error::InvalidAttribute(3, '\0')},
+        attr3 = {b"XXXXWX", Error::InvalidAttribute(4, 'W')},
+        attr4 = {b"XXXXXJ", Error::InvalidAttribute(5, 'J')},
+        first_error = {b"ZZXXXX", Error::InvalidCategory('Z')},
+    )]
+    fn from_bytes_invalid(bytes: &[u8], expected: Error) {
+        assert_eq!(Mask::from_bytes(bytes), Err(expected));
+        assert_eq!(MaskBuilder::from_bytes(bytes), Err(expected));
     }
 
     #[yare::parameterized(

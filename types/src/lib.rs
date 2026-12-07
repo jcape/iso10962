@@ -24,8 +24,19 @@ mod macros;
 mod mask;
 
 use crate::{
-    equities::Equity, financing::Financing, forwards::Forward, misc::Misc,
-    referential::Referential, strategies::Strategy,
+    civ::Civ,
+    debt::Debt,
+    equities::Equity,
+    financing::Financing,
+    forwards::Forward,
+    futures::Future,
+    misc::Misc,
+    options::{Listed, Unlisted},
+    referential::Referential,
+    rights::Right,
+    spot::Spot,
+    strategies::Strategy,
+    swaps::Swap,
 };
 use core::mem;
 
@@ -315,6 +326,218 @@ pub enum Group {
     Y = b'Y',
 }
 
+impl Category {
+    /// Parse the given ASCII byte into a category.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::InvalidCategory`] if the byte is not a known category.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use iso10962_types::{Category, Error};
+    ///
+    /// assert_eq!(Category::from_byte(b'E'), Ok(Category::Equity));
+    /// assert_eq!(Category::from_byte(b'Z'), Err(Error::InvalidCategory('Z')));
+    /// ```
+    #[inline]
+    pub const fn from_byte(value: u8) -> Result<Self> {
+        match value {
+            b'E' => Ok(Self::Equity),
+            b'D' => Ok(Self::Debt),
+            b'C' => Ok(Self::Civ),
+            b'R' => Ok(Self::Right),
+            b'O' => Ok(Self::ListedOption),
+            b'F' => Ok(Self::Future),
+            b'S' => Ok(Self::Swap),
+            b'H' => Ok(Self::UnlistedOption),
+            b'I' => Ok(Self::Spot),
+            b'J' => Ok(Self::Forward),
+            b'K' => Ok(Self::Strategy),
+            b'L' => Ok(Self::Financing),
+            b'T' => Ok(Self::Referential),
+            b'M' => Ok(Self::Misc),
+            other => Err(Error::InvalidCategory(other as char)),
+        }
+    }
+}
+
+impl Group {
+    /// Parse the given ASCII byte into a group.
+    ///
+    /// - This only checks that some category uses the byte as a group.
+    /// - It does not check that the group is valid for a particular category.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::InvalidGroup`] if no category uses the byte as a group.
+    ///
+    /// # Examples
+    ///
+    /// ```rust
+    /// use iso10962_types::{Error, Group};
+    ///
+    /// assert_eq!(Group::from_byte(b'S'), Ok(Group::S));
+    /// assert_eq!(Group::from_byte(b'Z'), Err(Error::InvalidGroup('Z')));
+    /// ```
+    #[inline]
+    pub const fn from_byte(value: u8) -> Result<Self> {
+        match value {
+            b'A' => Ok(Self::A),
+            b'B' => Ok(Self::B),
+            b'C' => Ok(Self::C),
+            b'D' => Ok(Self::D),
+            b'E' => Ok(Self::E),
+            b'F' => Ok(Self::F),
+            b'G' => Ok(Self::G),
+            b'H' => Ok(Self::H),
+            b'I' => Ok(Self::I),
+            b'L' => Ok(Self::L),
+            b'M' => Ok(Self::M),
+            b'N' => Ok(Self::N),
+            b'P' => Ok(Self::P),
+            b'R' => Ok(Self::R),
+            b'S' => Ok(Self::S),
+            b'T' => Ok(Self::T),
+            b'W' => Ok(Self::W),
+            b'Y' => Ok(Self::Y),
+            other => Err(Error::InvalidGroup(other as char)),
+        }
+    }
+}
+
+macros::impl_attr_union! {
+    /// The first attribute of a CFI code, the third character.
+    ///
+    /// - This is the union of the letters used at this position by every group.
+    /// - A letter's meaning depends on the category and group.
+    /// - `X` is left out, because it is a wildcard in a [`Mask`].
+    pub enum Attr1[2] {
+        A = b'A',
+        B = b'B',
+        C = b'C',
+        D = b'D',
+        E = b'E',
+        F = b'F',
+        G = b'G',
+        H = b'H',
+        I = b'I',
+        J = b'J',
+        K = b'K',
+        L = b'L',
+        M = b'M',
+        N = b'N',
+        O = b'O',
+        P = b'P',
+        Q = b'Q',
+        R = b'R',
+        S = b'S',
+        T = b'T',
+        U = b'U',
+        V = b'V',
+        W = b'W',
+        Y = b'Y',
+        Z = b'Z',
+    }
+}
+
+macros::impl_attr_union! {
+    /// The second attribute of a CFI code, the fourth character.
+    ///
+    /// - This is the union of the letters used at this position by every group.
+    /// - A letter's meaning depends on the category and group.
+    /// - `X` is left out, because it is a wildcard in a [`Mask`].
+    pub enum Attr2[3] {
+        A = b'A',
+        B = b'B',
+        C = b'C',
+        D = b'D',
+        E = b'E',
+        F = b'F',
+        G = b'G',
+        H = b'H',
+        I = b'I',
+        J = b'J',
+        K = b'K',
+        L = b'L',
+        M = b'M',
+        N = b'N',
+        O = b'O',
+        P = b'P',
+        Q = b'Q',
+        R = b'R',
+        S = b'S',
+        T = b'T',
+        U = b'U',
+        V = b'V',
+        W = b'W',
+        Y = b'Y',
+        Z = b'Z',
+    }
+}
+
+macros::impl_attr_union! {
+    /// The third attribute of a CFI code, the fifth character.
+    ///
+    /// - This is the union of the letters used at this position by every group.
+    /// - A letter's meaning depends on the category and group.
+    /// - `X` is left out, because it is a wildcard in a [`Mask`].
+    pub enum Attr3[4] {
+        A = b'A',
+        B = b'B',
+        C = b'C',
+        D = b'D',
+        E = b'E',
+        F = b'F',
+        G = b'G',
+        H = b'H',
+        I = b'I',
+        J = b'J',
+        K = b'K',
+        L = b'L',
+        M = b'M',
+        N = b'N',
+        O = b'O',
+        P = b'P',
+        Q = b'Q',
+        R = b'R',
+        S = b'S',
+        T = b'T',
+        U = b'U',
+        V = b'V',
+    }
+}
+
+macros::impl_attr_union! {
+    /// The fourth attribute of a CFI code, the sixth character.
+    ///
+    /// - This is the union of the letters used at this position by every group.
+    /// - A letter's meaning depends on the category and group.
+    /// - `X` is left out, because it is a wildcard in a [`Mask`].
+    pub enum Attr4[5] {
+        A = b'A',
+        B = b'B',
+        C = b'C',
+        D = b'D',
+        E = b'E',
+        F = b'F',
+        G = b'G',
+        H = b'H',
+        I = b'I',
+        L = b'L',
+        M = b'M',
+        N = b'N',
+        P = b'P',
+        Q = b'Q',
+        R = b'R',
+        S = b'S',
+        T = b'T',
+        U = b'U',
+        Y = b'Y',
+    }
+}
+
 /// A hierarchical enumeration of CFI Codes.
 ///
 /// # Examples
@@ -423,109 +646,25 @@ pub enum Code {
 }
 
 impl Code {
-    /// Whether this instance is an equity.
-    #[inline]
-    #[must_use]
-    pub const fn is_equity(&self) -> bool {
-        matches!(self, Self::Equity(_))
-    }
-
-    /// Whether this instance is a debt instrument.
-    #[inline]
-    #[must_use]
-    pub const fn is_debt(&self) -> bool {
-        matches!(self, Self::Debt(_))
-    }
-
-    /// Whether this instance is a collective investment vehicle.
-    #[inline]
-    #[must_use]
-    pub const fn is_civ(&self) -> bool {
-        matches!(self, Self::Civ(_))
-    }
-
-    /// Whether this instance is a entitlement/right.
-    #[inline]
-    #[must_use]
-    pub const fn is_entitlement(&self) -> bool {
-        matches!(self, Self::Right(_))
-    }
-
-    /// Whether this instance is a listed option.
-    #[inline]
-    #[must_use]
-    pub const fn is_listed_option(&self) -> bool {
-        matches!(self, Self::ListedOption(_))
-    }
-
-    /// Whether this instance is a futures contract.
-    #[inline]
-    #[must_use]
-    pub const fn is_future(&self) -> bool {
-        matches!(self, Self::Future(_))
-    }
-
-    /// Whether this instance is a swap.
-    #[inline]
-    #[must_use]
-    pub const fn is_swap(&self) -> bool {
-        matches!(self, Self::Swap(_))
-    }
-
-    /// Whether this instance is a non-listed or complex listed option.
-    #[inline]
-    #[must_use]
-    pub const fn is_unlisted_option(&self) -> bool {
-        matches!(self, Self::UnlistedOption(_))
-    }
-
-    /// Whether this instance is a spot contract.
-    #[inline]
-    #[must_use]
-    pub const fn is_spot(&self) -> bool {
-        matches!(self, Self::Spot(_))
-    }
-
-    /// Whether this instance is a forward contract.
-    #[inline]
-    #[must_use]
-    pub const fn is_forward(&self) -> bool {
-        matches!(self, Self::Forward(_))
-    }
-
-    /// Whether this instance is a derivative strategy.
-    #[inline]
-    #[must_use]
-    pub const fn is_strategy(&self) -> bool {
-        matches!(self, Self::Strategy(_))
-    }
-
-    /// Whether this instance is a financing agreement.
-    #[inline]
-    #[must_use]
-    pub const fn is_financing(&self) -> bool {
-        matches!(self, Self::Financing(_))
-    }
-
-    /// Whether this instance is a referential instrument.
-    #[inline]
-    #[must_use]
-    pub const fn is_referential(&self) -> bool {
-        matches!(self, Self::Referential(_))
-    }
-
-    /// Whether this instance does not fit the above categories.
-    #[inline]
-    #[must_use]
-    pub const fn is_misc(&self) -> bool {
-        matches!(self, Self::Misc(_))
-    }
-
     /// Parse the given byte slice into a code.
     ///
     /// # Errors
     ///
     /// - [`Error::InvalidLength`] if the bytes given are not [`CFI_LENGTH`].
+    ///
+    /// # Examples
+    ///
+    /// Parse forward contracts:
+    ///
+    /// ```rust
+    /// use iso10962_types::Code;
+    ///
+    /// let equity_forward = Code::from_bytes(b"JESXCP").expect("valid code");
+    /// let forex_forward = Code::from_bytes(b"JFRXRC").expect("valid code");
+    ///
+    /// assert!(matches!(equity_forward, Code::Forward(_)));
+    /// assert!(matches!(forex_forward, Code::Forward(_)));
+    /// ```
     #[inline]
     pub const fn from_bytes(src: &[u8]) -> Result<Self> {
         if src.len() != CFI_LENGTH {
@@ -535,6 +674,38 @@ impl Code {
         match src[CATEGORY_IDX] {
             b'E' => match Equity::from_bytes(src) {
                 Ok(value) => Ok(Self::Equity(value)),
+                Err(error) => Err(error),
+            },
+            b'D' => match Debt::from_bytes(src) {
+                Ok(value) => Ok(Self::Debt(value)),
+                Err(error) => Err(error),
+            },
+            b'C' => match Civ::from_bytes(src) {
+                Ok(value) => Ok(Self::Civ(value)),
+                Err(error) => Err(error),
+            },
+            b'R' => match Right::from_bytes(src) {
+                Ok(value) => Ok(Self::Right(value)),
+                Err(error) => Err(error),
+            },
+            b'O' => match Listed::from_bytes(src) {
+                Ok(value) => Ok(Self::ListedOption(value)),
+                Err(error) => Err(error),
+            },
+            b'F' => match Future::from_bytes(src) {
+                Ok(value) => Ok(Self::Future(value)),
+                Err(error) => Err(error),
+            },
+            b'S' => match Swap::from_bytes(src) {
+                Ok(value) => Ok(Self::Swap(value)),
+                Err(error) => Err(error),
+            },
+            b'H' => match Unlisted::from_bytes(src) {
+                Ok(value) => Ok(Self::UnlistedOption(value)),
+                Err(error) => Err(error),
+            },
+            b'I' => match Spot::from_bytes(src) {
+                Ok(value) => Ok(Self::Spot(value)),
                 Err(error) => Err(error),
             },
             b'J' => match Forward::from_bytes(src) {
@@ -568,6 +739,56 @@ impl Code {
     /// - [`Error::InvalidLength`] if the bytes given are not [`CFI_LENGTH`].
     /// - Other errors if one of the characters given is not one of the supported character
     ///   sequences in this standard.
+    ///
+    /// # Examples
+    ///
+    /// Parse derivative strategies:
+    ///
+    /// ```rust
+    /// use iso10962_types::Code;
+    ///
+    /// let rate_strategy = Code::from_str_slice("KRXXXX").expect("valid code");
+    /// let mixed_strategy = Code::from_str_slice("KYXXXX").expect("valid code");
+    ///
+    /// assert!(matches!(rate_strategy, Code::Strategy(_)));
+    /// assert!(matches!(mixed_strategy, Code::Strategy(_)));
+    /// ```
+    ///
+    /// Parse financing agreements:
+    ///
+    /// ```rust
+    /// use iso10962_types::Code;
+    ///
+    /// let loan_lease = Code::from_str_slice("LLAXXC").expect("valid code");
+    /// let securities_lending = Code::from_str_slice("LSGTXT").expect("valid code");
+    ///
+    /// assert!(matches!(loan_lease, Code::Financing(_)));
+    /// assert!(matches!(securities_lending, Code::Financing(_)));
+    /// ```
+    ///
+    /// Parse referential instruments:
+    ///
+    /// ```rust
+    /// use iso10962_types::Code;
+    ///
+    /// let currency = Code::from_str_slice("TCNXXX").expect("valid code");
+    /// let index = Code::from_str_slice("TIECNX").expect("valid code");
+    ///
+    /// assert!(matches!(currency, Code::Referential(_)));
+    /// assert!(matches!(index, Code::Referential(_)));
+    /// ```
+    ///
+    /// Parse miscellaneous instruments:
+    ///
+    /// ```rust
+    /// use iso10962_types::Code;
+    ///
+    /// let combined = Code::from_str_slice("MCSTXB").expect("valid code");
+    /// let other = Code::from_str_slice("MMNXXX").expect("valid code");
+    ///
+    /// assert!(matches!(combined, Code::Misc(_)));
+    /// assert!(matches!(other, Code::Misc(_)));
+    /// ```
     #[inline]
     pub const fn from_str_slice(src: &str) -> Result<Self> {
         Self::from_bytes(src.as_bytes())
@@ -635,8 +856,12 @@ impl Code {
 
     /// Safely write the 6-byte ASCII representation of this code into the given byte array.
     #[inline]
+    #[expect(clippy::missing_panics_doc, reason = "Panic is not actually possible")]
     pub const fn write_byte_array(&self, dst: &mut [u8; CFI_LENGTH]) {
-        *dst = self.into_bytes();
+        assert!(
+            self.write_bytes(dst).is_ok(),
+            "Somehow the slice of [u8; 6] triggered an error?"
+        );
     }
 
     /// Write the bytes for this code into the given slice.
@@ -759,6 +984,7 @@ mod test {
     )]
     fn category_byte(category: Category, expected: u8) {
         assert_eq!(category as u8, expected);
+        assert_eq!(Category::from_byte(expected), Ok(category));
     }
 
     #[yare::parameterized(
@@ -783,6 +1009,56 @@ mod test {
     )]
     fn group_byte(group: Group, expected: u8) {
         assert_eq!(group as u8, expected);
+        assert_eq!(Group::from_byte(expected), Ok(group));
+    }
+
+    #[test]
+    fn attr_union_bytes() {
+        let attr1 = b"ABCDEFGHIJKLMNOPQRSTUVWYZ";
+        let attr2 = b"ABCDEFGHIJKLMNOPQRSTUVWYZ";
+        let attr3 = b"ABCDEFGHIJKLMNOPQRSTUV";
+        let attr4 = b"ABCDEFGHILMNPQRSTUY";
+
+        for value in 0..=u8::MAX {
+            let check = |letters: &[u8], idx: usize, parsed: Result<u8>| {
+                if letters.contains(&value) {
+                    assert_eq!(parsed, Ok(value));
+                } else {
+                    assert_eq!(parsed, Err(Error::InvalidAttribute(idx, value as char)));
+                }
+            };
+
+            check(attr1, 2, Attr1::from_byte(value).map(|attr| attr as u8));
+            check(attr2, 3, Attr2::from_byte(value).map(|attr| attr as u8));
+            check(attr3, 4, Attr3::from_byte(value).map(|attr| attr as u8));
+            check(attr4, 5, Attr4::from_byte(value).map(|attr| attr as u8));
+        }
+    }
+
+    #[yare::parameterized(
+        x = {b'X'},
+        z = {b'Z'},
+        lowercase = {b'e'},
+        nul = {0},
+    )]
+    fn category_from_byte_invalid(value: u8) {
+        assert_eq!(
+            Category::from_byte(value),
+            Err(Error::InvalidCategory(value as char))
+        );
+    }
+
+    #[yare::parameterized(
+        x = {b'X'},
+        z = {b'Z'},
+        lowercase = {b'a'},
+        nul = {0},
+    )]
+    fn group_from_byte_invalid(value: u8) {
+        assert_eq!(
+            Group::from_byte(value),
+            Err(Error::InvalidGroup(value as char))
+        );
     }
 
     #[test]
@@ -792,52 +1068,15 @@ mod test {
     }
 
     #[yare::parameterized(
-        equity_forward = {b"JESXCP"},
-        forex_forward = {b"JFRXRC"},
-    )]
-    fn code_is_forward(src: &[u8; CFI_LENGTH]) {
-        let code = Code::from_bytes(src).expect("valid code");
-        assert!(code.is_forward());
-    }
-
-    #[yare::parameterized(
-        rate_strategy = {b"KRXXXX"},
-        mixed_strategy = {b"KYXXXX"},
-    )]
-    fn code_is_strategy(src: &[u8; CFI_LENGTH]) {
-        let code = Code::from_bytes(src).expect("valid code");
-        assert!(code.is_strategy());
-    }
-
-    #[yare::parameterized(
-        loan_lease = {b"LLAXXC"},
-        securities_lending = {b"LSGTXT"},
-    )]
-    fn code_is_financing(src: &[u8; CFI_LENGTH]) {
-        let code = Code::from_bytes(src).expect("valid code");
-        assert!(code.is_financing());
-    }
-
-    #[yare::parameterized(
-        currency = {b"TCNXXX"},
-        index = {b"TIECNX"},
-    )]
-    fn code_is_referential(src: &[u8; CFI_LENGTH]) {
-        let code = Code::from_bytes(src).expect("valid code");
-        assert!(code.is_referential());
-    }
-
-    #[yare::parameterized(
-        combined = {b"MCSTXB"},
-        other = {b"MMNXXX"},
-    )]
-    fn code_is_misc(src: &[u8; CFI_LENGTH]) {
-        let code = Code::from_bytes(src).expect("valid code");
-        assert!(code.is_misc());
-    }
-
-    #[yare::parameterized(
         common = {b"ESVUFR"},
+        bond = {b"DBFTFR"},
+        etf = {b"CEOGEU"},
+        warrant = {b"RWSTCE"},
+        listed_option = {b"OCASPS"},
+        future = {b"FFICSX"},
+        swap = {b"SRCCSD"},
+        unlisted_option = {b"HRAAVC"},
+        spot = {b"IFXXXP"},
         forward = {b"JESXCP"},
         strategy = {b"KRXXXX"},
         financing = {b"LRSTXH"},
